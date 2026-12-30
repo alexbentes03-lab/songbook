@@ -1120,7 +1120,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 .aqtip{margin:0;font-size:12.5px;line-height:1.4;color:var(--mut);max-width:none!important}
 .aqtxt{margin:0;padding:14px 18px 14px 36px;background:#0f0f12;border-radius:14px;display:flex;flex-direction:column;gap:10px;font-size:15px}
 .aqtxt li::marker{color:#a594f9;font-weight:700}
-.sgcard{align-self:flex-start;justify-self:start;width:auto;font:600 13px Inter,sans-serif;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(165,148,249,.5);background:rgba(165,148,249,.12);color:#e4dfff;cursor:pointer;white-space:nowrap}.sgcard:hover{background:rgba(165,148,249,.22)}
+.sgcard{flex:none;font:600 13px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(165,148,249,.5);background:rgba(165,148,249,.12);color:#e4dfff;cursor:pointer;white-space:nowrap}.sgcard:hover{background:rgba(165,148,249,.22)}
 .sheet .tipsr{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 </style>
 <script>
@@ -1326,10 +1326,10 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
     <div class="sgspw" id="sgspw" hidden></div>
     <div class="tgrid">
      <div class="surp"><div class="now" id="sgnow"></div><div class="nxt"><span>a seguir</span><div id="sgnx"></div></div></div>
-     <div class="tstrum"><span class="svl" id="sgsec">Parte</span><div class="cells big" id="sgcells"></div><p class="lnote" id="sgpn"></p><p class="lnote" id="sginfo"></p><button type="button" class="sgcard" id="sgcard" hidden>Abrir cartão: tutoriais e mais</button></div>
+     <div class="tstrum"><span class="svl" id="sgsec">Parte</span><div class="cells big" id="sgcells"></div><p class="lnote" id="sgpn"></p><p class="lnote" id="sginfo"></p></div>
     </div>
     <div class="sgmap" id="sgmap"></div>
-    <div class="lrow"><button type="button" class="go big2" id="sggo">Tocar do início</button><label><input type="checkbox" id="sgauto" checked> passar à seguinte no fim</label><div class="pbarw" style="flex:1;min-width:120px"><div class="pbarf" id="sgprog"></div></div></div>
+    <div class="lrow"><button type="button" class="go big2" id="sggo">Tocar do início</button><label><input type="checkbox" id="sgauto" checked> passar à seguinte no fim</label><div class="pbarw" style="flex:1;min-width:120px"><div class="pbarf" id="sgprog"></div></div><button type="button" class="sgcard" id="sgcard" hidden>Abrir cartão: tutoriais e mais</button></div>
    </div>
    <div class="pbox tool" id="pb5" data-t="esc"></div>
    <div class="pbox tool" id="pb7" data-t="aq" hidden><div class="aq"><div class="aqlist" id="aqlist" role="tablist" aria-label="Exercícios de aquecimento"></div><div class="aqmain" id="aqmain"></div></div></div></div>`;
@@ -1824,6 +1824,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  }
 }
 </script>
+
 
 
 
