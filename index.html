@@ -1189,6 +1189,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 #pb4 .pgall{flex:1 0 auto;min-height:auto}
 #pb4 .pgtip{font-size:13px!important}
 #pb4 .pgall .pga figure,#pb4 .pgall .pga .ch{width:76px!important}#pb4 .pgall .pga svg{width:76px!important;height:78px!important}#pb4 .pgall{padding:4px!important}#pb4 .pga{padding:2px 8px 0!important}#pb4 .pga figcaption{font-size:16px!important}
+#sgcard{background:linear-gradient(180deg,hsl(var(--ah,265) 45% 50% / .2),hsl(var(--ah,265) 45% 50% / .08))!important;border:1px solid hsl(var(--ah,265) 50% 60% / .55)!important;color:hsl(var(--ah,265) 40% 92%)!important}#sgcard:hover{background:hsl(var(--ah,265) 45% 50% / .28)!important}
 </style>
 <script>
 {
@@ -1738,7 +1739,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
    sgmap.innerHTML = songGuide(s); sgmap.querySelectorAll(".sgx").forEach((x, k) => x.classList.toggle("on", k === 0));
    { const a = panel.querySelector("#sgsp"), w = panel.querySelector("#sgspw"); w.hidden = true; w.innerHTML = ""; a.setAttribute("aria-pressed", "false"); a.textContent = "Spotify";
     const cb = panel.querySelector("#sgcard"); cb.hidden = true;
-    if (!s.lvl) a.hidden = true; else { const q = (s.t + " " + s.a).toLowerCase(); const card = [...document.querySelectorAll(".grid .card")].find(c => c.dataset.s === q); cb.hidden = !card; cb._card = card;
+    if (!s.lvl) a.hidden = true; else { const q = (s.t + " " + s.a).toLowerCase(); const card = [...document.querySelectorAll(".grid .card")].find(c => c.dataset.s === q); cb.hidden = !card; cb._card = card; if (card) cb.style.setProperty('--ah', card.style.getPropertyValue('--ah'));
      const sp = card && card.querySelector(".lissb"), sid = sp ? sp.dataset.sp : (s.sp || ""); a.hidden = false; a.dataset.sp = sid;
      a.href = sid ? "https://open.spotify.com/track/" + sid : "https://open.spotify.com/search/" + encodeURIComponent(s.a + " " + s.t); } }
    if (!sgOn && setM) M.set({ bpm, meter: s.m, sub: 2 });
@@ -1964,6 +1965,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  }
 }
 </script>
+
 
 
 
@@ -2391,5 +2393,127 @@ body.scrolled .totop{width:42px;opacity:1;transform:none;margin-right:4px}
 .totop:hover img{transform:rotate(-8deg);transition:transform .2s}
 </style>
 <script>(()=>{const b=document.getElementById("totop");const f=()=>document.body.classList.toggle("scrolled",scrollY>300);addEventListener("scroll",f,{passive:true});f();b.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));})();</script>
+<div class="spm" id="spm" hidden role="dialog" aria-modal="true" aria-labelledby="spmh"><div class="spmc">
+ <button type="button" class="spmx" id="spmx" aria-label="Fechar">✕</button>
+ <h3 id="spmh">Spotify completo no site</h3>
+ <div id="spmb"></div>
+</div></div>
+<div class="spbar" id="spbar" hidden>
+ <img id="spbi" alt="" width="44" height="44">
+ <div class="spbt"><b id="spbn">—</b><small id="spba"></small></div>
+ <button type="button" id="spbp" class="spbbtn" aria-label="Tocar ou pausar">▶</button>
+ <span class="spbtime" id="spbc">0:00</span>
+ <input type="range" id="spbs" min="0" max="1000" value="0" aria-label="Posição na música">
+ <span class="spbtime" id="spbd">0:00</span>
+ <button type="button" id="spbx" class="spbbtn sm" aria-label="Fechar o leitor">✕</button>
+</div>
+<script>
+(() => {
+ const REDIR = location.origin + location.pathname;
+ const LS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+ const SS = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+ const SCOPES = "streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state";
+ const S = window.SPC = { player: null, device: null, ready: false, cur: null };
+ const cid = () => LS("sp-cid") || window.SP_CLIENT_ID || "";
+ const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+ const rnd = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return b64(a).slice(0, n); };
+ const login = async () => { const v = rnd(64); SS("sp-ver", v); const ch = b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)));
+  const u = new URL("https://accounts.spotify.com/authorize"); Object.entries({ client_id: cid(), response_type: "code", redirect_uri: REDIR, code_challenge_method: "S256", code_challenge: ch, scope: SCOPES }).forEach(([k, x]) => u.searchParams.set(k, x));
+  location.href = u; };
+ const tokenReq = async body => { const r = await fetch("https://accounts.spotify.com/api/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(body) });
+  if (!r.ok) throw new Error("token " + r.status); const d = await r.json(); SS("sp-at", d.access_token); SS("sp-exp", String(Date.now() + (d.expires_in - 60) * 1000)); if (d.refresh_token) SS("sp-rt", d.refresh_token); return d.access_token; };
+ const token = async () => { if (LS("sp-at") && +LS("sp-exp") > Date.now()) return LS("sp-at"); if (!LS("sp-rt")) return null;
+  try { return await tokenReq({ grant_type: "refresh_token", refresh_token: LS("sp-rt"), client_id: cid() }); } catch (e) { SS("sp-rt", null); SS("sp-at", null); return null; } };
+ S.connected = () => !!LS("sp-rt");
+ S.logout = () => { ["sp-at", "sp-rt", "sp-exp"].forEach(k => SS(k, null)); try { S.player && S.player.disconnect(); } catch (e) {} S.player = null; S.ready = false; hideBar(); refreshBtn(); };
+ // leitor (Web Playback SDK)
+ let sdkP = null;
+ const loadSDK = () => sdkP || (sdkP = new Promise(res => { window.onSpotifyWebPlaybackSDKReady = res; const s = document.createElement("script"); s.src = "https://sdk.scdn.co/spotify-player.js"; document.head.appendChild(s); }));
+ const boot = async () => { if (S.player) return S.player; await loadSDK();
+  const p = S.player = new Spotify.Player({ name: "Songbook de guitarra", getOAuthToken: async cb => { const t = await token(); if (t) cb(t); }, volume: .8 });
+  p.addListener("ready", ({ device_id }) => { S.device = device_id; S.ready = true; refreshBtn(); });
+  p.addListener("not_ready", () => { S.ready = false; });
+  p.addListener("authentication_error", () => { S.logout(); });
+  p.addListener("account_error", () => { alert("O leitor completo do Spotify precisa de conta Premium. Sem Premium continuas com a barra normal."); S.logout(); SS("sp-nopremium", "1"); });
+  p.addListener("player_state_changed", st => { if (!st) return; S.state = st; S.stamp = performance.now(); paint(); });
+  await p.connect(); return p; };
+ const api = async (path, opt = {}) => { const t = await token(); if (!t) throw new Error("sem token"); const r = await fetch("https://api.spotify.com/v1" + path, { ...opt, headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" } }); if (r.status >= 400) throw new Error("api " + r.status); return r.status === 204 ? null : r.json().catch(() => null); };
+ S.play = async id => { await boot(); for (let i = 0; i < 30 && !S.ready; i++) await new Promise(r => setTimeout(r, 200));
+  try { S.player.activateElement && await S.player.activateElement(); } catch (e) {}
+  window.Metro && window.Metro.on && window.Metro.stop && window.Metro.stop();
+  await api(`/me/player/play?device_id=${S.device}`, { method: "PUT", body: JSON.stringify({ uris: ["spotify:track:" + id] }) }); S.cur = id; showBar(); };
+ // barra
+ const bar = document.getElementById("spbar"), $ = id => document.getElementById(id), fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+ let dragging = false;
+ const showBar = () => { bar.hidden = false; document.body.classList.add("spbar-on"); };
+ const hideBar = () => { bar.hidden = true; document.body.classList.remove("spbar-on"); };
+ const paint = () => { const st = S.state; if (!st) return; const tr = st.track_window.current_track; $("spbn").textContent = tr.name; $("spba").textContent = tr.artists.map(a => a.name).join(", ");
+  const im = tr.album.images.slice(-1)[0] || tr.album.images[0]; if (im) $("spbi").src = im.url; $("spbp").textContent = st.paused ? "▶" : "❚❚"; $("spbd").textContent = fmt(st.duration); };
+ setInterval(() => { const st = S.state; if (!st || bar.hidden || dragging) return; const pos = st.paused ? st.position : st.position + (performance.now() - S.stamp); $("spbc").textContent = fmt(pos); $("spbs").value = Math.min(1000, pos / st.duration * 1000); }, 300);
+ $("spbp").addEventListener("click", () => S.player && S.player.togglePlay());
+ $("spbx").addEventListener("click", () => { S.player && S.player.pause(); hideBar(); });
+ $("spbs").addEventListener("input", () => { dragging = true; const st = S.state; if (st) $("spbc").textContent = fmt($("spbs").value / 1000 * st.duration); });
+ $("spbs").addEventListener("change", () => { dragging = false; const st = S.state; if (st && S.player) S.player.seek(Math.round($("spbs").value / 1000 * st.duration)); });
+ // janela de ligação
+ const modal = $("spm"), body = $("spmb");
+ const openModal = () => { const c = cid(), on = S.connected();
+  body.innerHTML = on ? `<p>A tua conta está ligada${S.ready ? " e o leitor está pronto" : ""}. Os botões Spotify tocam a música inteira numa barra em baixo, e o site lembra-se da sessão: não voltas a iniciar.</p><div class="spmr"><button type="button" class="spmgo" id="spmtest">▶ Experimentar</button><button type="button" class="spmsec" id="spmout">Desligar conta</button></div>`
+   : c ? `<p>Liga a tua conta uma vez e o site fica a lembrar-se (precisa de Spotify Premium para tocar músicas inteiras).</p><div class="spmr"><button type="button" class="spmgo" id="spmlog">Ligar a minha conta Spotify</button><button type="button" class="spmsec" id="spmcid">Mudar Client ID</button></div>`
+   : `<p>Para tocar músicas inteiras aqui dentro, o Spotify exige uma "app" tua (é grátis e demora 2 minutos):</p>
+     <ol><li>Abre <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> e entra com a tua conta.</li>
+     <li><b>Create app</b>: nome e descrição à escolha. Em <b>Redirect URIs</b> cola: <code>${REDIR}</code></li>
+     <li>Marca <b>Web API</b> e <b>Web Playback SDK</b>, aceita e guarda.</li>
+     <li>Copia o <b>Client ID</b> (não o Client Secret) e cola aqui:</li></ol>
+     <div class="spmr"><input id="spmin" placeholder="Client ID (32 caracteres)" autocomplete="off" spellcheck="false"><button type="button" class="spmgo" id="spmsave">Guardar e ligar</button></div>
+     <p class="spmn">O Client ID é público e fica só neste browser. Nunca coles a palavra-passe nem o Client Secret.</p>`;
+  modal.hidden = false;
+  const g = id => body.querySelector("#" + id);
+  g("spmsave") && g("spmsave").addEventListener("click", () => { const v = g("spmin").value.trim(); if (!/^[0-9a-f]{32}$/i.test(v)) { g("spmin").focus(); g("spmin").classList.add("bad"); return; } SS("sp-cid", v); login(); });
+  g("spmlog") && g("spmlog").addEventListener("click", login);
+  g("spmcid") && g("spmcid").addEventListener("click", () => { SS("sp-cid", null); openModal(); });
+  g("spmout") && g("spmout").addEventListener("click", () => { S.logout(); openModal(); });
+  g("spmtest") && g("spmtest").addEventListener("click", () => { modal.hidden = true; S.play("1qPbGZqppFwLwcBC1JQ6Vr").catch(err => alert("Não deu para tocar: " + err.message)); }); };
+ $("spmx").addEventListener("click", () => modal.hidden = true); modal.addEventListener("click", e => { if (e.target === modal) modal.hidden = true; });
+ document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) modal.hidden = true; });
+ const refreshBtn = () => { const b = document.getElementById("splogin"); if (!b) return; const on = S.connected(); b.classList.toggle("on", on); const t = b.querySelector(".splt"); if (t) t.textContent = on ? "Spotify ligado" : "Ligar Spotify"; b.title = on ? "Músicas inteiras no leitor em baixo" : "Ligar a tua conta para ouvir músicas inteiras"; };
+ // interceta os botões Spotify do site
+ document.addEventListener("click", e => {
+  if (e.target.closest("#splogin")) { e.preventDefault(); e.stopImmediatePropagation(); openModal(); return; }
+  if (!S.connected()) return;
+  const sb = e.target.closest(".lissb, #sgsp"); const id = sb && sb.dataset.sp; if (!id) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (S.cur === id && !bar.hidden) { S.player && S.player.togglePlay(); return; }
+  S.play(id).catch(err => { if (/40[13]/.test(err.message)) { alert("A sessão do Spotify expirou ou a conta não é Premium. Volta a ligar em 'Spotify ligado'."); } });
+ }, true);
+ // regressa do login
+ (async () => { const q = new URLSearchParams(location.search); if (q.get("code") && LS("sp-ver")) { try { await tokenReq({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: REDIR, client_id: cid(), code_verifier: LS("sp-ver") }); } catch (e) { alert("Não consegui ligar ao Spotify: confirma o Client ID e o Redirect URI."); }
+   SS("sp-ver", null); history.replaceState({}, "", REDIR + location.hash); }
+  if (q.get("error")) history.replaceState({}, "", REDIR); refreshBtn(); if (S.connected()) boot(); })();
+})();
+</script>
+<style>
+.spm{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
+.spm[hidden]{display:none}
+.spmc{position:relative;width:min(560px,100%);max-height:90dvh;overflow:auto;background:#151516;border:1px solid var(--line);border-radius:18px;padding:24px 26px;box-shadow:0 40px 100px -30px rgba(0,0,0,.9);color:var(--ink);font-size:15px;line-height:1.5}
+.spmc h3{margin:0 0 10px;font:700 20px Inter,sans-serif}.spmc ol{padding-left:20px;margin:8px 0 14px}.spmc li{margin:6px 0}.spmc a{color:#1ed760}
+.spmc code{background:#0b0b0c;border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:13px;user-select:all;word-break:break-all}
+.spmx{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
+.spmr{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.spmr input{flex:1 1 220px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0b0b0c;color:var(--ink);padding:0 12px;font:500 15px Inter,sans-serif}
+.spmr input.bad{border-color:#ff6b6b}
+.spmgo{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#1ed760;color:#06140b;font:700 15px Inter,sans-serif;cursor:pointer}
+.spmsec{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.spmn{font-size:13px;color:var(--mut)}
+.spbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:150;width:min(760px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(21,21,22,.94);backdrop-filter:blur(10px);border:1px solid rgba(30,215,96,.35);border-radius:16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.9)}
+.spbar[hidden]{display:none}
+.spbar img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#222;flex:none}
+.spbt{display:flex;flex-direction:column;min-width:0;width:170px;flex:none}.spbt b{font:700 14px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spbt small{font:500 12px Inter,sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spbbtn{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:#1ed760;color:#06140b;font:800 15px Inter,sans-serif;cursor:pointer}.spbbtn.sm{width:32px;height:32px;background:transparent;color:var(--mut);border:1px solid var(--line);font-size:12px}
+.spbtime{font:600 12px Inter,sans-serif;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
+#spbs{flex:1;min-width:60px;accent-color:#1ed760}
+body.spbar-on{padding-bottom:84px}
+@media(max-width:600px){.spbt{width:110px}.spbtime{display:none}}
+</style>
+
 </body>
 </html>
