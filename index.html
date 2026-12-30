@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..700,0..100&family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#101719);--card:light-dark(#ffffff,#172225);--ink:light-dark(#1d1b18,#ece8e1);--mut:light-dark(#6b645b,#a3a9a6);--line:light-dark(#e6e0d5,#2a383c);--band:light-dark(#f2ede4,#1d2a2e);--deep:#173f49;--deep2:#0f2e36;--org:#7c5cff;--teal:#2a9d8f;--sand:#f4a261;--plum:#6a4c93;--navy:#264653;--grey:#8d99ae;--grid:light-dark(#3a332c,#c9c3b9);--dot:light-dark(#264653,#4f8fa3)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#101719);--card:light-dark(#ffffff,#172225);--ink:light-dark(#1d1b18,#ece8e1);--mut:light-dark(#6b645b,#a3a9a6);--line:light-dark(#e6e0d5,#2a383c);--band:light-dark(#f2ede4,#1d2a2e);--deep:#173f49;--deep2:#0f2e36;--org:#7c5cff;--teal:#4fd08a;--sand:#f4a261;--plum:#6a4c93;--navy:#264653;--grey:#8d99ae;--grid:light-dark(#3a332c,#c9c3b9);--dot:light-dark(#264653,#4f8fa3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px}
@@ -536,7 +536,7 @@ drawSaved(); update();
 
 </script>
 <style>
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#09090b;--card:#141417;--ink:#f3f3f1;--mut:#9b9ba3;--line:#25252b;--band:#1c1c21;--deep:#141417;--deep2:#141417;--grid:#d6d6da;--dot:#e8e8ea;--org:#7c5cff;--teal:#2bb3a3;--sand:#f4a261;--plum:#8b6cc7;--navy:#3d7ea6;--grey:#6c7383}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#09090b;--card:#141417;--ink:#f3f3f1;--mut:#9b9ba3;--line:#25252b;--band:#1c1c21;--deep:#141417;--deep2:#141417;--grid:#d6d6da;--dot:#e8e8ea;--org:#7c5cff;--teal:#4fd08a;--sand:#f4a261;--plum:#8b6cc7;--navy:#3d7ea6;--grey:#6c7383}
 body{background:var(--bg);color:var(--ink)}
 h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 .hero{background:var(--bg);color:var(--ink);grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:start;padding:22px max(5vw,16px) 18px;gap:24px;border-bottom:1px solid var(--line)}
@@ -1008,7 +1008,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
     const act = opt.act && opt.act[0] === st && opt.act[1] === f;
     const cx = f === 0 ? x0 - 13 : x0 + (f - .5) * fw, isR = k === 0, blue = m === "blues" && s.iv[k] === 6;
     const t = lbl === "deg" ? s.deg[k] : NOTES[pc].replace("#", "♯").replace("b", "♭");
-    const fill = act ? "#2bb3a3" : isR ? "var(--org)" : blue ? "var(--plum)" : "#e8e8ea";
+    const fill = act ? "#4fd08a" : isR ? "var(--org)" : blue ? "var(--plum)" : "#e8e8ea";
     o += `<g opacity="${inWin ? 1 : .22}"><circle cx="${cx}" cy="${y}" r="${act ? 12 : 9}" fill="${fill}"${act ? ' stroke="#fff" stroke-width="2"' : ""}/><text x="${cx}" y="${y + 3.5}" text-anchor="middle" style="font:700 ${act ? 11 : 9}px Inter,sans-serif;fill:${isR || blue || act ? "#fff" : "#09090b"}">${t}</text></g>`;
    }
   }
@@ -1535,8 +1535,9 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 
 
 
+
 <style id="themeP">/* ===== theme: noite + violeta ===== */
-:root,:root[data-theme=light],:root[data-theme=dark]{--bg:#0a0a0e;--card:#131318;--band:#1b1a22;--line:#26242f;--ink:#f1eff6;--mut:#9d99ab;--org:#7c5cff;--vio:#a993ff;--vio-deep:#4b2fc4;--vio-glow:rgba(124,92,255,.16);--teal:#5fd0c0;--r-lg:18px;--r-md:12px;--r-sm:10px;--ease:cubic-bezier(.2,.7,.2,1)}
+:root,:root[data-theme=light],:root[data-theme=dark]{--bg:#0a0a0e;--card:#131318;--band:#1b1a22;--line:#26242f;--ink:#f1eff6;--mut:#9d99ab;--org:#7c5cff;--vio:#a993ff;--vio-deep:#4b2fc4;--vio-glow:rgba(124,92,255,.16);--teal:#4fd08a;--r-lg:18px;--r-md:12px;--r-sm:10px;--ease:cubic-bezier(.2,.7,.2,1)}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 body{font-family:"Instrument Sans",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(1200px 600px at 85% -10%,rgba(124,92,255,.10),transparent 60%),var(--bg)}
@@ -1592,6 +1593,19 @@ button:active{transform:scale(.97)}
 .chap{margin-top:56px}
 .grid{gap:16px}
 .card{padding:18px 18px 16px}
+
+/* segundo acento: verde (estados ativos e "a tocar") */
+:root,:root[data-theme=light],:root[data-theme=dark]{--teal:#4fd08a;--green:#4fd08a;--green-glow:rgba(79,208,138,.16)}
+.lis .lisex.playing,.cpl.on .cpb{background:var(--green)!important;border-color:var(--green)!important;color:#06210f!important}
+.cpl.on .cpbar i{background:linear-gradient(90deg,#2f9e62,var(--green))}
+.card .pill.now,.card .chs figure.now{outline-color:var(--green)}
+.card .chs figure.now{background:var(--green-glow)}
+.sq.now{border-color:var(--green);background:var(--green-glow)}
+.sgp b.on,.pgc.on{background:var(--green);border-color:var(--green);color:#06210f}
+.cells .s.now,.card .cells .s.now{background:var(--green)}
+.cells .s.now b{color:#06210f!important}
+.m-play[aria-pressed=true],.playc[aria-pressed=true]{background:var(--green)!important;border-color:var(--green)!important;color:#06210f!important}
+.lissv iframe,.lisv iframe{box-shadow:0 0 0 1px var(--line)}
 </style>
 </body>
 </html>
