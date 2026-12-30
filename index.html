@@ -1048,12 +1048,6 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 /* trocas: acordes à esquerda; strumming em linhas horizontais */
 .tgrid .pad{align-items:flex-start!important;padding-left:28px!important}
 .tgrid .pad .chs,.tgrid .pad>div{justify-content:flex-start!important}
-.tgrid .tstrum .spat{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-.tgrid .spat button{flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;padding:0 12px!important;text-align:left}
-.tgrid .spat small{font-size:12px!important;opacity:.85;flex:1;min-width:0}
-.tgrid .spat b{font-size:11.5px!important;letter-spacing:-.5px!important;flex:none}
-.tgrid .spat small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tgrid .spat button{padding:0 8px!important;gap:6px!important;border-radius:8px!important}
 .pch{display:flex;flex-direction:column;align-items:center;gap:2px}
 .pdeg{font:700 15px Inter,sans-serif;font-style:normal;color:#c9bfff}
 .pchs{flex-wrap:wrap;row-gap:4px}
@@ -1236,7 +1230,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
    <div class="pbox tool" id="pb1" data-t="trocas">
     <span class="ptag" id="pbest" style="position:absolute;top:12px;right:14px"></span>
     <p class="steps"><b>1</b> Começar <b>2</b> troca entre os acordes <b>3</b> conta cada troca (clique ou espaço)</p>
-    <div class="lrow">${seg("pnum", [["2", "2"], ["3", "3"], ["4", "4"]], "2")}<select id="ppair" aria-label="Acordes">${PAIRS.map(p => `<option>${p.replace(" ", " ↔ ")}</option>`).join("")}</select><button type="button" id="prnd">Outros</button><button type="button" class="rndb" id="prand" title="Dois acordes ao calhas do nível escolhido">⤮ Aleatório</button>${seg("rlv", [["0", "fácil"], ["1", "médio"], ["2", "difícil"]], "0")}<label><input type="checkbox" pauto checked> seguir logo</label></div>
+    <div class="lrow">${seg("pnum", [["2", "2"], ["3", "3"], ["4", "4"]], "2")}<select id="ppair" aria-label="Acordes">${PAIRS.map(p => `<option>${p.replace(" ", " ↔ ")}</option>`).join("")}</select><button type="button" class="rndb" id="prand" title="Dois acordes ao calhas do nível escolhido">⤮ Aleatório</button>${seg("rlv", [["0", "fácil"], ["1", "médio"], ["2", "difícil"]], "0")}<label><input type="checkbox" pauto checked> seguir logo</label></div>
     <div class="tgrid">
     <button type="button" class="pad" id="ptap" aria-label="Contar uma troca"><span class="pchs" id="ppchs"></span><span class="pstat"><span class="pcount"><b id="pcount">0</b> trocas</span><span class="ptime" id="ptime">60 s</span></span></button>
     ${strumPick("t")}
@@ -1286,7 +1280,6 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
   const newPair0 = () => { let i; do { i = Math.floor(Math.random() * PAIRS.length); } while (PAIRS.length > 1 && i === pair.selectedIndex); pair.selectedIndex = i; showPair(); };
   const newPair = () => rndMode ? randPair() : newPair0();
   pair.addEventListener("change", showPair); showPair();
-  panel.querySelector("#prnd").addEventListener("click", () => { rndMode = false; newPair0(); });
   panel.querySelector("#prand").addEventListener("click", () => { rndMode = true; randPair(); });
   panel.querySelector("#pb1").addEventListener("click", e => { const nb = e.target.closest('[data-seg="pnum"] button'); if (nb) { pressSeg(panel.querySelector("#pb1"), "pnum", nb.dataset.v); pnum = +nb.dataset.v; rndMode ? randPair() : fillSets(); } });
   panel.querySelector("#pb1").addEventListener("click", e => { const b = e.target.closest('[data-seg="rlv"] button'); if (!b) return; pressSeg(panel.querySelector("#pb1"), "rlv", b.dataset.v); rlv = +b.dataset.v; rndMode = true; randPair(); });
@@ -1685,6 +1678,8 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  }
 }
 </script>
+
+
 
 
 
