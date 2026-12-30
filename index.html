@@ -1158,6 +1158,12 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 .frv iframe{width:100%;max-width:560px;aspect-ratio:16/9;border:0;border-radius:12px;display:block}
 #pb8 .aqmain{overflow:auto}
 .pbox.tool[hidden]{display:none!important}
+#pb5 .svmain{display:flex!important;align-items:stretch;gap:12px}
+#pb5 .svmain>.svside{flex:none;justify-content:center}#pb5 .svmain>.svside:first-child{width:124px}#pb5 .svmain>.svside:last-child{width:104px}
+#pb5 .svmain>.scroll{flex:1;min-width:0;height:auto!important;position:relative}
+#pb5 .svmain>.scroll .fb{position:absolute;inset:0;margin:auto;width:100%!important;height:100%!important;max-width:100%;max-height:100%}
+#pb5 .btwrap iframe{max-height:118px;max-width:210px}
+#pb5{overflow-y:auto}#pb5 .svmain{min-height:200px}
 </style>
 <script>
 {
@@ -1575,7 +1581,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
   const aqPick = i => { aqStop(); aqI = i; aqList.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-selected", k === i)); aqRender(); };
   const aqStart = async () => { const ex = AQ[aqI]; aqOn = true; aqLeft = 60; aqStep = -1; aqLaps = 0; aqMain.querySelector("#aqgo").textContent = "Parar";
    const bw = aqMain.querySelector("#aqbw");
-   if (ex.seq || ex.barre) { window.labStop && window.labStop(); M.stop(); M.set({ bpm: ex.bpm, sub: ex.barre ? 1 : 2, meter: 4 }); await M.start();
+   if (ex.seq || ex.barre) { M.stop(); M.set({ bpm: ex.bpm, sub: ex.barre ? 1 : 2, meter: 4 }); await M.start();
     aqH = () => { aqStep++; if (ex.seq && aqStep > 0 && aqStep % ex.seq.length === 0) aqLaps++; bw.innerHTML = aqBoard(ex, aqStep);
      if (ex.seq) { const i = aqStep % ex.seq.length, st = Math.floor(i / 12) * 12, tb = aqMain.querySelector(".aqtab"); if (tb && +(tb.dataset.st || 0) !== st) { tb.outerHTML = aqTab(ex, st); aqMain.querySelector(".aqtab").dataset.st = st; } aqMain.querySelectorAll(".aqtab [data-i]").forEach(x => x.classList.toggle("on", +x.dataset.i === i)); }
      const lp = aqMain.querySelector("#aqlap"); if (lp && ex.seq) lp.textContent = aqLaps ? aqLaps + "× completo" : ""; };
@@ -1624,7 +1630,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
   const frPlay = async () => { const ex = FR[frI]; frStop(); frOn = true; frMain.querySelector("#frgo").textContent = "■ Parar";
    try { frCtx = frCtx || new (window.AudioContext || window.webkitAudioContext)(); await frCtx.resume(); } catch (e) { return; }
    const bpm = ex.bpm * frSpeed, spb = 60 / bpm, N = frNotes(ex), len = N.reduce((a, x) => a + x.d, 0), cycle = len + (frEcho ? len : 0);
-   if (frMet) { window.labStop && window.labStop(); M.stop(); M.set({ bpm: Math.round(bpm), sub: 1, meter: 4 }); await M.start(); }
+   if (frMet) { M.stop(); M.set({ bpm: Math.round(bpm), sub: 1, meter: 4 }); await M.start(); }
    const tw = frMain.querySelector("#frtw"), st = frMain.querySelector("#frst");
    const once = t0 => { let t = 0; N.forEach((nn, i) => { const at = t0 + t * spb; if (!nn.rest) nn.ss.forEach((s, j) => frPluck(at, BASE[s] + nn.ff[j], nn.d * spb, nn.t === "b"));
      frT.push(setTimeout(() => { if (frOn) { tw.innerHTML = frTab(ex, i); st.textContent = "a frase"; } }, Math.max(0, (at - frCtx.currentTime) * 1000))); t += nn.d; });
@@ -2023,6 +2029,8 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 
 
 
+
+
 <style id="themeP">
 /* ===== theme: noite + verde ===== */
 :root,:root[data-theme=light],:root[data-theme=dark]{--bg:#0a0c0b;--card:#121514;--band:#1a1e1c;--line:#252b28;--ink:#eef3f0;--mut:#98a39d;
@@ -2252,6 +2260,98 @@ button:active,.chip:active{transform:scale(.97)}
 .tipv{margin-top:8px}.tipv iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;display:block}
 
 .ttl{display:none!important}
+
+/* ===== telemóvel ===== */
+@media (max-width:760px){
+ body{font-size:15px}
+ .wrap,.page,main{padding-left:12px!important;padding-right:12px!important}
+ .hero{gap:14px!important;padding-top:12px!important}
+ .lab{padding:10px!important;border-radius:18px}
+ #lpanel{height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important}
+ #lpanel>.pr{height:auto!important}
+ .pbox.tool{height:auto!important;min-height:0!important;overflow:visible!important}
+ /* metrónomo compacto */
+ .mmini{gap:8px!important;flex-wrap:wrap!important;padding:10px!important}
+ .mmini .playc{width:48px!important;height:48px!important}
+ .mmini .mrange{flex:1 1 120px!important;min-width:100px!important}
+ .mmini .msub{order:5}.mmini .m-meter,.mmini .m-snd{order:6}
+ /* abas: uma linha que desliza */
+ .psub{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px!important;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+ .psub::-webkit-scrollbar{display:none}
+ .psub button{flex:none;min-height:40px!important}
+ .psub button[data-pt="surp"]{margin-left:0!important}
+ /* linhas de controlos quebram em vez de espremer */
+ .lrow,#pb1 .lrow,#pb6 .lrow{flex-wrap:wrap!important;gap:8px!important}
+ .seg{flex-direction:row!important;flex:none}
+ .ol,.steps{font-size:13px}
+ .tgrid{grid-template-columns:1fr!important;grid-template-rows:auto!important;gap:10px!important}
+ .tgrid>*{min-height:0!important}
+ /* trocas */
+ .tgrid #ptap{grid-template-columns:1fr!important;justify-items:center;padding:14px!important;gap:10px!important}
+ .pinfo{flex-direction:row!important;align-items:center!important;gap:16px!important;flex-wrap:wrap;justify-content:center;width:100%}
+ .pinfo .pstat{flex-direction:row!important;align-items:center!important}
+ .tgrid #ptap .pchs{justify-content:center!important;flex-wrap:wrap!important}
+ .tgrid #ptap .pchs[data-n="2"] figure,.tgrid #ptap .pchs[data-n="2"] .ch{width:112px!important}.tgrid #ptap .pchs[data-n="2"] svg{width:112px!important;height:118px!important}
+ .tgrid #ptap .pchs[data-n="3"] figure,.tgrid #ptap .pchs[data-n="3"] .ch{width:76px!important}.tgrid #ptap .pchs[data-n="3"] svg{width:76px!important;height:80px!important}
+ .tgrid #ptap .pchs[data-n="4"] figure,.tgrid #ptap .pchs[data-n="4"] .ch{width:56px!important}.tgrid #ptap .pchs[data-n="4"] svg{width:56px!important;height:59px!important}
+ .tgrid #ptap .pch{padding:2px!important}.tgrid #ptap .pchs{gap:6px!important}
+ #ppair{width:auto!important;flex:1 1 140px!important}
+ .tstrum{display:block!important}
+ .tgrid .tstrum .spat,.tgrid .spat{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto!important}
+ .tgrid .spat button{min-height:46px!important;padding:4px!important}
+ .tgrid .spat small{font-size:11px!important}.tgrid .spat b{font-size:11px!important}
+ .pcells .cells,.cells.big{overflow-x:auto}
+ /* acorde surpresa / progressões */
+ .surp{flex-wrap:wrap;justify-content:center}
+ .pgtip{margin-left:0!important;text-align:left!important;max-width:none!important}
+ .pgall{gap:8px!important;padding:8px!important}
+ .pga figure,.pga .ch,.pgall .pga figure,.pgall .pga .ch{width:72px!important}.pga svg,.pgall .pga svg{width:72px!important;height:76px!important}
+ /* canções */
+ #sgs{width:100%!important;flex:1 1 100%!important}
+ #pb6 .tgrid>*{min-height:0!important}
+ .sgflow{min-width:0}
+ .sghd span,.sgp span{width:auto!important;margin-right:6px}
+ .sgg,.sgx{margin-left:0!important}
+ .sgcard{width:100%}
+ /* escalas */
+ #pb5{overflow:visible!important}
+ #pb5 .svmain{display:flex!important;flex-direction:column!important;min-height:0!important}
+ #pb5 .svmain>.svside{width:100%!important;flex-direction:row!important;flex-wrap:wrap;gap:8px}
+ #pb5 .svmain>.svside .go{width:auto!important}
+ #pb5 .svside [data-seg]{flex-direction:row!important;width:auto!important;flex-wrap:wrap}
+ #pb5 .svside [data-seg] button{width:auto!important;flex:none!important;padding:0 10px!important}
+ #pb5 .svmain>.svside{justify-content:flex-start!important;align-items:center}
+ #pb5 .svside .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+ .svrow{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:6px!important}
+ #pb5 .svside [data-seg] button+button{border-top:0!important;border-left:1px solid var(--line)!important}
+ #pb5 .svmain>.scroll{overflow-x:auto!important;height:auto!important;position:static!important;display:block!important}
+ #pb5 .svmain>.scroll .fb{position:static!important;width:640px!important;height:auto!important;max-width:none!important;max-height:none!important}
+ .svrow{flex-wrap:wrap}
+ .svl{width:100%}
+ .btwrap iframe{max-width:100%!important}
+ /* aquecimento e frases: lista em cima, a deslizar */
+ .aq{grid-template-columns:1fr!important;height:auto!important}
+ .aqlist{flex-direction:row!important;overflow-x:auto!important;gap:6px!important;padding-bottom:4px;scrollbar-width:none}
+ .aqlist::-webkit-scrollbar{display:none}
+ .aqlist button{flex:none;max-width:200px}
+ .aqhd h4{font-size:18px}
+ .aqfb{max-height:none!important}
+ .frtw{overflow-x:auto}
+ .frlinks .aqtip{min-width:0;flex-basis:100%}
+ /* barra de ferramentas e cartões */
+ .tools{flex-wrap:wrap;gap:8px}
+ .tools input[type=search],#q{flex:1 1 100%!important;min-width:0}
+ .grid{grid-template-columns:1fr!important;gap:14px!important}
+ .card{padding:16px!important}
+ .bpin{margin-inline-start:0;flex-wrap:wrap}
+ .cpl .cps{flex:none}
+ .tipsr{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .sheet{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding:16px!important}
+ button,.chip,select{touch-action:manipulation}
+}
+@media (max-width:380px){
+ .tgrid .tstrum .spat,.tgrid .spat{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
 </style>
 </body>
 </html>
