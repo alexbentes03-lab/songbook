@@ -849,7 +849,8 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 .sgmap{position:relative}
 #sgsec{width:auto;color:var(--ink);font-size:13px}
 .mmini .mmv{margin-inline-end:0;min-width:84px}
-.mmini .mrange{flex:1;min-width:80px;height:24px;accent-color:var(--org)}
+@media(min-width:1401px){.mmini{flex-wrap:nowrap!important}.mmini .mdots{margin-left:auto}}
+.mmini .mrange{flex:0 1 130px;width:130px;min-width:70px;height:24px;accent-color:var(--org)}
 .msub{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .msub button{width:40px;height:38px;border:0;background:transparent;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .msub b{font:22px 'Segoe UI Symbol','Noto Music','DejaVu Sans',serif}.msub small{font:600 9px Inter,sans-serif;opacity:.7}
@@ -862,7 +863,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 .mmini .mdots{gap:5px}
 .mmini .mdots i{width:10px;height:10px}
 .mmini{flex-wrap:wrap}
-@media(max-width:1400px){.mmini .m-tname{display:none}.mmini .mmv{min-width:0}.mmini .m-snd{max-width:100px}.mmini .mdots{display:none}.mmini{gap:6px!important}.msub button{width:33px}.mmini .mrange{min-width:60px}.mmini .playc{width:46px;height:46px}}
+@media(max-width:1400px){.mmini .m-tname{display:none}.mmini .mmv{min-width:0}.mmini .m-snd{max-width:100px}.mmini .mdots{display:none}.mmini{gap:6px!important}.msub button{width:33px}.mmini .mrange{min-width:60px;flex-basis:100px}.mmini .playc{width:46px;height:46px}}
 .mmini>*:not(.mrange){flex:none}
 .mmini .m-meter{min-width:60px}
 @media(max-width:1000px){.mmini{flex-wrap:wrap}}
