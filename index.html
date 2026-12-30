@@ -855,7 +855,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 .sgx{display:none;margin:0 0 4px 88px;font-size:12.5px;color:var(--mut)}
 .sgx.on{display:block}
 .sgr{font:700 12px Inter,sans-serif;font-style:normal;color:#c9bfff;margin-left:8px;white-space:nowrap}
-#sgs{flex:0 1 260px;width:260px;min-width:0}
+#sgs{flex:1 1 180px;width:auto;min-width:0}
 #sgcard,#sgsp{padding:0 11px}
 .sgsp{display:inline-flex;align-items:center;gap:7px;font:600 13px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;white-space:nowrap}
 .sgsp::before{content:"";width:9px;height:9px;border-radius:50%;background:#1ed760}
@@ -1165,6 +1165,30 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 #pb5 .btwrap iframe{max-height:118px;max-width:210px}
 #pb5{overflow-y:auto}#pb5 .svmain{min-height:200px}
 .aqnx{font:600 13px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(165,148,249,.5);background:rgba(165,148,249,.12);color:#e4dfff;cursor:pointer;white-space:nowrap}.aqnx:hover{background:rgba(165,148,249,.22)}.aqnx:disabled{opacity:.35;cursor:default}
+
+/* letras e botões maiores no painel de prática */
+.lab .lrow select,.lab .lrow button,.lab .seg button,.lab .lrow .go{min-height:44px!important;font-size:15px!important}
+.lab .seg button{padding:0 13px!important}
+.lab .lrow label{font-size:15px!important}
+.lab .lrow input[type=checkbox]{width:20px;height:20px}
+.lab .pills button{font-size:14px!important;min-height:36px!important;padding:0 12px!important}
+.lab .psub button{font-size:14.5px!important;min-height:42px!important;padding:0 13px!important}
+.lab .psub button.minor{font-size:13px!important;padding:0 10px!important}
+.lab .psub{flex-wrap:nowrap!important}
+.lab .lnote,.lab .aqtip,.lab .sgx,.lab .sgg{font-size:14.5px!important}
+.lab .aqlist button b{font-size:14.5px!important}.lab .aqlist button small{font-size:12.5px!important}
+.lab .svl,.lab .sghd span,.lab .sgp span{font-size:12.5px!important}
+.lab .sgp b{font-size:14px!important}
+.lab .pinfo .pkey small{font-size:13px!important}.lab .pinfo .pkey b{font-size:21px!important}
+.lab .pcount{font-size:16px!important}
+.lab #sginfo{font-size:15px!important}
+.lab .tstrum h4,.lab .tstrum>span:first-child{font-size:13px!important}
+
+.lab .bst,#pbest{font-size:14px!important}
+#pb4 .pills button{font-size:13px!important;min-height:32px!important;padding:0 10px!important}
+#pb4 .pgall{flex:1 0 auto;min-height:auto}
+#pb4 .pgtip{font-size:13px!important}
+#pb4 .pgall .pga figure,#pb4 .pgall .pga .ch{width:76px!important}#pb4 .pgall .pga svg{width:76px!important;height:78px!important}#pb4 .pgall{padding:4px!important}#pb4 .pga{padding:2px 8px 0!important}#pb4 .pga figcaption{font-size:16px!important}
 </style>
 <script>
 {
@@ -1337,7 +1361,6 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
    <div class="psub" role="tablist" aria-label="Exercícios">${[["aq", "Aquecimento"], ["trocas", "Trocas de 1 minuto"], ["song", "Canções"], ["esc", "Escalas"], ["fr", "Frases"], ["surp", "Acorde surpresa", 1], ["prog", "Progressões", 1]].map(([k, l, m]) => `<button type="button" role="tab" data-pt="${k}"${m ? ` class="minor"` : ""}>${l}</button>`).join("")}</div>
    <div class="pbox tool" id="pb1" data-t="trocas">
     <span class="ptag" id="pbest" style="position:absolute;top:12px;right:14px"></span>
-    <p class="steps"><b>1</b> Começar <b>2</b> troca entre os acordes <b>3</b> conta cada troca (clique ou espaço)</p>
     <div class="lrow">${seg("pnum", [["2", "2"], ["3", "3"], ["4", "4"]], "2")}<select id="ppair" aria-label="Acordes">${PAIRS.map(p => `<option>${p.replace(" ", " ↔ ")}</option>`).join("")}</select><button type="button" class="rndb" id="prand" title="Dois acordes ao calhas do nível escolhido">⤮ Aleatório</button>${seg("rlv", [["0", "fácil"], ["1", "médio"], ["2", "difícil"]], "0")}<label><input type="checkbox" pauto checked> seguir logo</label></div>
     <div class="tgrid">
     <button type="button" class="pad" id="ptap" aria-label="Contar uma troca"><span class="pinfo"><span class="pkey" id="ppkey"></span><span class="pstat"><span class="pcount"><b id="pcount">0</b> trocas</span><span class="ptime" id="ptime">60 s</span></span></span><span class="pchs" id="ppchs"></span></button>
@@ -1941,6 +1964,10 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  }
 }
 </script>
+
+
+
+
 
 
 
