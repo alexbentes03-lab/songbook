@@ -855,7 +855,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 .sgx{display:none;margin:0 0 4px 88px;font-size:12.5px;color:var(--mut)}
 .sgx.on{display:block}
 .sgr{font:700 12px Inter,sans-serif;font-style:normal;color:#c9bfff;margin-left:8px;white-space:nowrap}
-#sgs{flex:1;min-width:0}
+#sgs{flex:0 1 300px;width:300px;min-width:0}
 .sgsp{display:inline-flex;align-items:center;gap:7px;font:600 13px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;white-space:nowrap}
 .sgsp::before{content:"";width:9px;height:9px;border-radius:50%;background:#1ed760}
 .sgsp[aria-pressed=true]{border-color:#1ed760}
@@ -1749,6 +1749,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 
 
 
+
 <style id="themeP">
 /* ===== theme: noite + verde ===== */
 :root,:root[data-theme=light],:root[data-theme=dark]{--bg:#0a0c0b;--card:#121514;--band:#1a1e1c;--line:#252b28;--ink:#eef3f0;--mut:#98a39d;
@@ -1935,6 +1936,34 @@ body{background:var(--bg)!important}
 
 .card.sheet[style] figure.ch,.grid .card[style] figure.ch{--org:hsl(var(--ah) 75% 72%)}
 .grid .card[style] figure.ch figcaption{color:hsl(var(--ah) 30% 92%)}
+
+/* ===== estilo japonês: sumi (tinta), ma (espaço), sombras suaves ===== */
+:root,:root[data-theme=light],:root[data-theme=dark]{--bg:#0b0b0c;--card:#151516;--band:#1b1b1d;--line:#262628;
+ --sh1:0 1px 0 rgba(255,255,255,.035) inset,0 1px 2px rgba(0,0,0,.35),0 8px 24px -12px rgba(0,0,0,.6);
+ --sh2:0 1px 0 rgba(255,255,255,.05) inset,0 2px 4px rgba(0,0,0,.4),0 22px 44px -18px rgba(0,0,0,.75);
+ --ease:cubic-bezier(.2,.7,.2,1)}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(165,148,249,.06),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(255,255,255,.025),transparent 60%),var(--bg) fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.grid .card{box-shadow:var(--sh1);transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease)}
+.grid .card:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.lab,#lpanel,.pbox,.mmini,.tools,.sgmap,.tstrum,.tgrid .pad,.surp{box-shadow:var(--sh1)}
+.lab{border-radius:22px}
+.chap .chead h2{position:relative;padding-left:20px}
+.chap .chead p{padding-left:20px}
+.chap .chead h2::before{content:"";position:absolute;left:0;top:.18em;width:4px;height:.8em;border-radius:2px;background:hsl(var(--hue,265) 60% 70%);box-shadow:0 0 18px hsl(var(--hue,265) 70% 60% / .45)}
+.chap .chead h2{letter-spacing:-.01em}
+.artist{letter-spacing:.06em}
+button,.chip,.pills button,[data-seg] button,.spat button,.lis button,.lis a{transition:background-color .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease),box-shadow .25s var(--ease),transform .15s var(--ease)}
+button:active,.chip:active{transform:scale(.97)}
+.pills button[aria-pressed=true],[data-seg] button[aria-pressed=true],.psub button[aria-selected=true]{box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 4px 14px -6px rgba(0,0,0,.7)}
+.go,.big2,#pstart,#sggo,.lis .lisex{box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 6px 18px -8px rgba(255,255,255,.25)}
+.chapcol .chip{border-radius:10px}
+.chapcol .chip:hover{background:rgba(255,255,255,.04)}
+.ch svg,.pch svg{filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pbox.tool:not([hidden]){animation:fadein .35s var(--ease)}
+.sheet{box-shadow:0 40px 120px -30px rgba(0,0,0,.9)!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.grid .card:hover{transform:none}}
 </style>
 </body>
 </html>
