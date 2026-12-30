@@ -1037,8 +1037,9 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
     const act = opt.act && opt.act[0] === st && opt.act[1] === f;
     const cx = f === 0 ? x0 - 13 : x0 + (f - .5) * fw, isR = k === 0, blue = m === "blues" && s.iv[k] === 6;
     const t = lbl === "deg" ? s.deg[k] : NOTES[pc].replace("#", "♯").replace("b", "♭");
-    const fill = act ? "#ffffff" : isR ? "#f5f5f5" : blue ? "#7a7a7a" : "#bdbdbd";
-    o += `<g opacity="${inWin ? 1 : .22}"><circle cx="${cx}" cy="${y}" r="${act ? 12 : 9}" fill="${fill}"${act ? ' stroke="#fff" stroke-width="2"' : ""}/><text x="${cx}" y="${y + 3.5}" text-anchor="middle" style="font:700 ${act ? 11 : 9}px Inter,sans-serif;fill:${isR || blue || act ? "#fff" : "#09090b"}">${t}</text></g>`;
+    const fill = act ? "#c9bfff" : isR ? "#a594f9" : blue ? "#3a3254" : "#bdbdbd";
+    const ring = act ? ' stroke="#ede9ff" stroke-width="2.5"' : isR ? ' stroke="#d9d1ff" stroke-width="1.2"' : blue ? ' stroke="#a594f9" stroke-width="1.5"' : "";
+    o += `<g opacity="${inWin ? 1 : .22}">${act ? `<circle cx="${cx}" cy="${y}" r="17" fill="#a594f9" opacity=".28"/>` : ""}<circle cx="${cx}" cy="${y}" r="${act ? 12 : isR ? 10 : 9}" fill="${fill}"${ring}/><text x="${cx}" y="${y + 3.5}" text-anchor="middle" style="font:700 ${act ? 11 : 9}px Inter,sans-serif;fill:${blue ? "#d9d1ff" : isR || act ? "#160f33" : "#09090b"}">${t}</text></g>`;
    }
   }
   return o + "</svg>";
@@ -1085,7 +1086,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
   const svb = box.querySelector("#svb"), go = box.querySelector("#svgo"), st = box.querySelector("#svst");
   let on = false, h = null, i = -1, cur = null;
   const draw = () => {
-   if (gpos < 0 && !on) { svb.innerHTML = board(); st.textContent = "Ponto branco = fundamental."; return; }
+   if (gpos < 0 && !on) { svb.innerHTML = board(); st.textContent = "Roxo = fundamental (a nota que dá nome à escala)."; return; }
    cur = scalePath(mode, root, Math.max(0, gpos));
    svb.innerHTML = board(mode, root, { win: cur.win, act: on ? cur.path[i % cur.path.length] : null });
    st.textContent = on ? "toca a nota verde" : cur.path.length + " notas, sobe e desce na caixa";
@@ -1558,6 +1559,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  }
 }
 </script>
+
 
 
 
