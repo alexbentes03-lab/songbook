@@ -1068,10 +1068,11 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 .pinfo .pkey small{font:500 11px Inter,sans-serif;color:var(--mut);letter-spacing:.04em}
 .pinfo .pkey b{font:700 18px Inter,sans-serif;color:#c9bfff}
 .tgrid #ptap .pchs{flex:1 1 auto!important;width:100%;justify-content:flex-end!important;flex-wrap:nowrap;gap:14px!important}
-.tgrid #ptap .pchs[data-n="2"] figure,.tgrid #ptap .pchs[data-n="2"] .ch{width:150px!important}.tgrid #ptap .pchs[data-n="2"] svg{width:150px!important;height:158px!important}
-.tgrid #ptap .pchs[data-n="3"] figure,.tgrid #ptap .pchs[data-n="3"] .ch{width:116px!important}.tgrid #ptap .pchs[data-n="3"] svg{width:116px!important;height:122px!important}
-.tgrid #ptap .pchs[data-n="4"] figure,.tgrid #ptap .pchs[data-n="4"] .ch{width:88px!important}.tgrid #ptap .pchs[data-n="4"] svg{width:88px!important;height:93px!important}
-.tgrid #ptap .pchs figcaption{font-size:20px!important}
+.tgrid #ptap .pchs[data-n="2"] figure,.tgrid #ptap .pchs[data-n="2"] .ch{width:178px!important}.tgrid #ptap .pchs[data-n="2"] svg{width:178px!important;height:188px!important}
+.tgrid #ptap .pchs[data-n="3"] figure,.tgrid #ptap .pchs[data-n="3"] .ch{width:126px!important}.tgrid #ptap .pchs[data-n="3"] svg{width:126px!important;height:133px!important}
+.tgrid #ptap .pchs[data-n="4"] figure,.tgrid #ptap .pchs[data-n="4"] .ch{width:94px!important}.tgrid #ptap .pchs[data-n="4"] svg{width:94px!important;height:99px!important}
+.tgrid #ptap .pchs figcaption{font-size:22px!important}
+.tgrid #ptap .pchs{gap:10px!important}
 
 /* progressões: todos os acordes, grandes */
 .pgall{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;background:#0f0f12;border-radius:14px;padding:14px}
@@ -1403,7 +1404,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
   let tIdx = -1;
   const tMark = i => { const ps = chs.querySelectorAll(".pch"); ps.forEach((x, k) => x.classList.toggle("on", k === i % Math.max(1, ps.length))); };
   document.addEventListener("metro-beat", e => { if (ptab !== "trocas" || left <= 0 || e.detail.beat !== 0) return; tIdx++; tMark(tIdx); });
-  const run = () => { tIdx = -1; n = 0; cnt.textContent = 0; left = 60; tm.textContent = "60 s"; prog.style.width = "0%"; pad.classList.add("live"); pad.focus();
+  const run = () => { tIdx = 0; tMark(0); n = 0; cnt.textContent = 0; left = 60; tm.textContent = "60 s"; prog.style.width = "0%"; pad.classList.add("live"); pad.focus();
    t1 = setInterval(() => { left--; tm.textContent = left + " s"; prog.style.width = ((60 - left) / 60 * 100) + "%"; if (left <= 0) finish(); }, 1000); };
   const begin = async () => {
    startBtn.textContent = "Parar";
@@ -2020,6 +2021,8 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 
 
 
+
+
 <style id="themeP">
 /* ===== theme: noite + verde ===== */
 :root,:root[data-theme=light],:root[data-theme=dark]{--bg:#0a0c0b;--card:#121514;--band:#1a1e1c;--line:#252b28;--ink:#eef3f0;--mut:#98a39d;
@@ -2247,6 +2250,8 @@ button:active,.chip:active{transform:scale(.97)}
 .tip b{font:600 11.5px/1.25 Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tip small{font:500 10.5px Inter,sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tipv{margin-top:8px}.tipv iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;display:block}
+
+.ttl{display:none!important}
 </style>
 </body>
 </html>
