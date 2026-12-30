@@ -855,7 +855,8 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 .sgx{display:none;margin:0 0 4px 88px;font-size:12.5px;color:var(--mut)}
 .sgx.on{display:block}
 .sgr{font:700 12px Inter,sans-serif;font-style:normal;color:#c9bfff;margin-left:8px;white-space:nowrap}
-#sgs{flex:0 1 300px;width:300px;min-width:0}
+#sgs{flex:0 1 260px;width:260px;min-width:0}
+#sgcard,#sgsp{padding:0 11px}
 .sgsp{display:inline-flex;align-items:center;gap:7px;font:600 13px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;white-space:nowrap}
 .sgsp::before{content:"";width:9px;height:9px;border-radius:50%;background:#1ed760}
 .sgsp[aria-pressed=true]{border-color:#1ed760}
@@ -1119,6 +1120,8 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 .aqtip{margin:0;font-size:12.5px;line-height:1.4;color:var(--mut);max-width:none!important}
 .aqtxt{margin:0;padding:14px 18px 14px 36px;background:#0f0f12;border-radius:14px;display:flex;flex-direction:column;gap:10px;font-size:15px}
 .aqtxt li::marker{color:#a594f9;font-weight:700}
+.sgcard{align-self:flex-start;justify-self:start;width:auto;font:600 13px Inter,sans-serif;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(165,148,249,.5);background:rgba(165,148,249,.12);color:#e4dfff;cursor:pointer;white-space:nowrap}.sgcard:hover{background:rgba(165,148,249,.22)}
+.sheet .tipsr{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 </style>
 <script>
 {
@@ -1323,7 +1326,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
     <div class="sgspw" id="sgspw" hidden></div>
     <div class="tgrid">
      <div class="surp"><div class="now" id="sgnow"></div><div class="nxt"><span>a seguir</span><div id="sgnx"></div></div></div>
-     <div class="tstrum"><span class="svl" id="sgsec">Parte</span><div class="cells big" id="sgcells"></div><p class="lnote" id="sgpn"></p><p class="lnote" id="sginfo"></p></div>
+     <div class="tstrum"><span class="svl" id="sgsec">Parte</span><div class="cells big" id="sgcells"></div><p class="lnote" id="sgpn"></p><p class="lnote" id="sginfo"></p><button type="button" class="sgcard" id="sgcard" hidden>Abrir cartão: tutoriais e mais</button></div>
     </div>
     <div class="sgmap" id="sgmap"></div>
     <div class="lrow"><button type="button" class="go big2" id="sggo">Tocar do início</button><label><input type="checkbox" id="sgauto" checked> passar à seguinte no fim</label><div class="pbarw" style="flex:1;min-width:120px"><div class="pbarf" id="sgprog"></div></div></div>
@@ -1594,7 +1597,8 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
    sgcells.innerHTML = strumCells(s.pat, null);
    sgmap.innerHTML = songGuide(s); sgmap.querySelectorAll(".sgx").forEach((x, k) => x.classList.toggle("on", k === 0));
    { const a = panel.querySelector("#sgsp"), w = panel.querySelector("#sgspw"); w.hidden = true; w.innerHTML = ""; a.setAttribute("aria-pressed", "false"); a.textContent = "Spotify";
-    if (!s.lvl) a.hidden = true; else { const q = (s.t + " " + s.a).toLowerCase(); const card = [...document.querySelectorAll(".grid .card")].find(c => c.dataset.s === q);
+    const cb = panel.querySelector("#sgcard"); cb.hidden = true;
+    if (!s.lvl) a.hidden = true; else { const q = (s.t + " " + s.a).toLowerCase(); const card = [...document.querySelectorAll(".grid .card")].find(c => c.dataset.s === q); cb.hidden = !card; cb._card = card;
      const sp = card && card.querySelector(".lissb"); a.hidden = false; a.dataset.sp = sp ? sp.dataset.sp : "";
      a.href = sp ? "https://open.spotify.com/track/" + sp.dataset.sp : "https://open.spotify.com/search/" + encodeURIComponent(s.a + " " + s.t); } }
    if (!sgOn && setM) M.set({ bpm, meter: s.m, sub: 2 });
@@ -1603,6 +1607,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
   panel.querySelector("#sgsp").addEventListener("click", e => { const a = e.currentTarget, w = panel.querySelector("#sgspw"); if (!window.CAN_EMBED || !a.dataset.sp) return; e.preventDefault();
    if (!w.hidden) { w.hidden = true; w.innerHTML = ""; a.textContent = "Spotify"; a.setAttribute("aria-pressed", "false"); return; }
    w.innerHTML = `<iframe src="https://open.spotify.com/embed/track/${encodeURIComponent(a.dataset.sp)}?utm_source=generator&theme=0" title="Spotify" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`; w.hidden = false; a.textContent = "✕ Spotify"; a.setAttribute("aria-pressed", "true"); });
+  panel.querySelector("#sgcard").addEventListener("click", e => { const c = e.currentTarget._card; if (c && window.openSheet) window.openSheet(c); });
   const showBar = (i, j) => {
    const f = flat[i]; if (!f) return; const s = SONGS[sgs.value];
    const c = f.bar[j]; let nxt = f.bar[j + 1]; if (!nxt) nxt = flat[i + 1] ? flat[i + 1].bar[0] : null;
@@ -1789,7 +1794,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
    box.appendChild(v); }, true);
   // ---- song sheet: click a card to open it big, with the chords in order and the tab ----
   const sheetClose = () => { const bg = document.querySelector(".sheet-bg"); if (!bg) return; if (cp && bg.contains(cp.el)) { cpStop(); M.stop(); } bg.remove(); document.body.style.overflow = ""; };
-  const sheetOpen = card => {
+  const sheetOpen = window.openSheet = card => {
    sheetClose();
    const cpl = card.querySelector(".cpl"), d = cpl ? JSON.parse(cpl.dataset.play) : null;
    const names = [...card.querySelectorAll(".part .pl")].map(x => x.textContent);
@@ -1802,7 +1807,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
     ${keep(":scope > header")}${keep(":scope > .kv, :scope > .info, :scope > dl")}${keep(":scope > .meta")}
     ${cpl ? cpl.outerHTML.replace(' on"', '"') : ""}${keep(":scope > .lis").replace(/<div class="lisv">[\s\S]*?<\/div>/, "").replace("✕ Fechar vídeo", "Vídeo").replace(/<div class="lissv">[\s\S]*?<\/div>/, "").replace("✕ Fechar Spotify", "Spotify")}
     ${d ? `<p class="ph">Acordes seguidos · ${d.p.reduce((a, b) => a + b.length, 0)} compassos</p>` + seq : keep(".parts")}
-    ${keep(".pat")}${keep(".tab")}${keep(".note")}</article>`;
+    ${keep(".pat")}${keep(".tab")}${keep(".note")}${keep(":scope > .tips").replace(/<div class="tipv">[\s\S]*?<\/div>/, "")}</article>`;
    bg.querySelectorAll(".now").forEach(x => x.classList.remove("now"));
    const c2 = bg.querySelector(".cpl"); if (c2) { c2.classList.remove("on"); c2.querySelector(".cpb").textContent = "▶"; c2.querySelector(".cpc").textContent = "tocar acordes"; c2.querySelector(".cpbar i").style.width = "0%"; }
    document.body.appendChild(bg); document.body.style.overflow = "hidden";
@@ -1819,6 +1824,12 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  }
 }
 </script>
+
+
+
+
+
+
 
 
 
