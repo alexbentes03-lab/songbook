@@ -1044,6 +1044,26 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 
 @media(max-width:1000px){.hero{grid-template-columns:1fr!important}}
 @media(max-width:560px){.pr{grid-template-columns:1fr}}
+
+/* trocas: acordes à esquerda; strumming em linhas horizontais */
+.tgrid .pad{align-items:flex-start!important;padding-left:28px!important}
+.tgrid .pad .chs,.tgrid .pad>div{justify-content:flex-start!important}
+.tgrid .tstrum .spat{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.tgrid .spat button{flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;padding:0 12px!important;text-align:left}
+.tgrid .spat small{font-size:12px!important;opacity:.85;flex:1;min-width:0}
+.tgrid .spat b{font-size:11.5px!important;letter-spacing:-.5px!important;flex:none}
+.tgrid .spat small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgrid .spat button{padding:0 8px!important;gap:6px!important;border-radius:8px!important}
+.pch{display:flex;flex-direction:column;align-items:center;gap:2px}
+.pdeg{font:700 15px Inter,sans-serif;font-style:normal;color:#c9bfff}
+.pchs{flex-wrap:wrap;row-gap:4px}
+.pkey{flex-basis:100%;font:500 12.5px Inter,sans-serif;color:var(--mut)}
+.tgrid .pchs[data-n="3"]{gap:12px!important}.tgrid .pchs[data-n="4"]{gap:8px!important}
+.tgrid .pchs[data-n="3"] figure,.tgrid .pchs[data-n="3"] .ch{width:80px!important}.tgrid .pchs[data-n="3"] svg{width:80px!important;height:84px!important}
+.tgrid .pchs[data-n="4"] figure,.tgrid .pchs[data-n="4"] .ch{width:70px!important}.tgrid .pchs[data-n="4"] svg{width:70px!important;height:74px!important}
+.tgrid .pchs{justify-content:flex-start!important}.pkey{text-align:left}
+#ppair{width:150px;flex:none}
+#pb1 .lrow{flex-wrap:nowrap}
 </style>
 <script>
 {
@@ -1161,6 +1181,17 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  const PAIRS = ["G C", "C D", "G D", "Am Em", "E A", "D A", "C Am", "Em C", "A D", "G Em", "Dm Am", "C F", "F G", "Am F", "E7 A7", "Bm G", "Cmaj7 Fmaj7", "Am7 D7", "F Bb", "Bm F#m"];
  const POOL = ["C", "G", "D", "A", "E", "Am", "Em", "Dm", "F", "Bm", "C7", "G7", "D7", "A7", "E7", "Cmaj7", "Fmaj7", "Am7", "Em7", "Dm7"];
  const chordSVG = window.__chordSVG || (() => "");
+ const SETS = { 3: ["G C D", "C Am F", "Em C G", "Am F C", "D A Bm", "E A B7", "C F G", "Am Dm E", "G Em C", "D G A", "Dm Bb C", "A E F#m", "Cmaj7 Am7 Fmaj7", "Am7 D7 Gmaj7", "Em D C"],
+  4: ["G D Em C", "C G Am F", "Am F C G", "D A Bm G", "E B C#m A", "C Am F G", "Em C G D", "Dm G C Am", "Am G F E", "Bm G D A", "F C Dm Bb", "A F#m D E", "Cmaj7 Am7 Dm7 G7", "Am Em F C", "G Bm C D"] };
+ // graus entre os acordes: procura o tom maior onde todos cabem
+ const PCN0 = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, RN0 = ["I", "♭II", "II", "♭III", "III", "IV", "♯IV", "V", "♭VI", "VI", "♭VII", "VII"], KN = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+ const cpc = c => { const m = /^([A-G])([#b]?)/.exec(c || ""); return m ? (PCN0[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) + 12) % 12 : null; };
+ const cmin = c => /^[A-G][#b]?(m(?!aj)|dim)/.test(c);
+ const degsOf = chs => { let best = null;
+  for (let t = 0; t < 12; t++) { let fit = 0, ton = 0; chs.forEach((c, k) => { const iv = (cpc(c) - t + 12) % 12, mi = cmin(c); if ((!mi && [0, 5, 7].includes(iv)) || (mi && [2, 4, 9].includes(iv)) || (/7$/.test(c) && !/maj7/.test(c) && iv === 7)) fit++; if (!mi && iv === 0) ton += k === 0 ? 2 : 1; });
+   const sc = fit * 10 + ton; if (!best || sc > best.sc) best = { t, sc }; }
+  const t = best.sc >= chs.length * 10 ? best.t : cpc(chs[0]);
+  return { key: KN[t], d: chs.map(c => { let n = RN0[(cpc(c) - t + 12) % 12]; if (cmin(c)) n = n.toLowerCase(); if (/dim/.test(c)) n += "°"; else if (/maj7/.test(c)) n += "maj7"; else if (/7/.test(c)) n += "7"; return n; }) }; };
  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
  const pretty = c => String(c).replace(/#/g, "♯").replace(/^([A-G])b/, "$1♭");
  let best = {}; try { best = JSON.parse(localStorage.getItem("lab-best") || "{}"); } catch (e) {}
@@ -1204,8 +1235,8 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
    <div class="psub" role="tablist" aria-label="Exercícios">${[["trocas", "Trocas de 1 minuto"], ["surp", "Acorde surpresa"], ["prog", "Progressões"], ["song", "Canções"], ["esc", "Escalas"]].map(([k, l]) => `<button type="button" role="tab" data-pt="${k}">${l}</button>`).join("")}</div>
    <div class="pbox tool" id="pb1" data-t="trocas">
     <span class="ptag" id="pbest" style="position:absolute;top:12px;right:14px"></span>
-    <p class="steps"><b>1</b> Começar <b>2</b> troca entre os dois acordes <b>3</b> conta cada troca (clique ou espaço)</p>
-    <div class="lrow"><select id="ppair" aria-label="Par de acordes">${PAIRS.map(p => `<option>${p.replace(" ", " ↔ ")}</option>`).join("")}</select><button type="button" id="prnd">Outro par</button><button type="button" class="rndb" id="prand" title="Dois acordes ao calhas do nível escolhido">⤮ Aleatório</button>${seg("rlv", [["0", "fácil"], ["1", "médio"], ["2", "difícil"]], "0")}<label><input type="checkbox" pauto checked> seguir logo para o próximo</label></div>
+    <p class="steps"><b>1</b> Começar <b>2</b> troca entre os acordes <b>3</b> conta cada troca (clique ou espaço)</p>
+    <div class="lrow">${seg("pnum", [["2", "2"], ["3", "3"], ["4", "4"]], "2")}<select id="ppair" aria-label="Acordes">${PAIRS.map(p => `<option>${p.replace(" ", " ↔ ")}</option>`).join("")}</select><button type="button" id="prnd">Outros</button><button type="button" class="rndb" id="prand" title="Dois acordes ao calhas do nível escolhido">⤮ Aleatório</button>${seg("rlv", [["0", "fácil"], ["1", "médio"], ["2", "difícil"]], "0")}<label><input type="checkbox" pauto checked> seguir logo</label></div>
     <div class="tgrid">
     <button type="button" class="pad" id="ptap" aria-label="Contar uma troca"><span class="pchs" id="ppchs"></span><span class="pstat"><span class="pcount"><b id="pcount">0</b> trocas</span><span class="ptime" id="ptime">60 s</span></span></button>
     ${strumPick("t")}
@@ -1244,15 +1275,20 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
    </div>
    <div class="pbox tool" id="pb5" data-t="esc"></div></div>`;
   const pair = panel.querySelector("#ppair"), chs = panel.querySelector("#ppchs"), tm = panel.querySelector("#ptime"), cnt = panel.querySelector("#pcount"), bst = panel.querySelector("#pbest"), prog = panel.querySelector("#pprog"), pad = panel.querySelector("#ptap"), log = panel.querySelector("#plog"), auto = panel.querySelector("[pauto]");
-  const showPair = () => { chs.innerHTML = pair.value.split(" ↔ ").map(chordSVG).join(""); const b = best[pair.value]; bst.textContent = b ? "recorde " + b : "sem recorde"; };
+  let pnum = 2;
+  const splitV = v => v.split(/ ↔ | → /);
+  const showPair = () => { const cs = splitV(pair.value), g = degsOf(cs);
+   chs.innerHTML = cs.map((c, k) => `<span class="pch">${chordSVG(c)}<i class="pdeg">${g.d[k]}</i></span>`).join("") + `<span class="pkey">em ${esc(pretty(g.key))}: ${g.d.join(" – ")}</span>`;
+   chs.dataset.n = cs.length; const b = best[pair.value]; bst.textContent = b ? "recorde " + b : "sem recorde"; };
+  const fillSets = () => { const L = pnum === 2 ? PAIRS.map(x => x.replace(" ", " ↔ ")) : SETS[pnum].map(x => x.split(" ").join(" → ")); pair.innerHTML = L.map(v => `<option>${v}</option>`).join(""); showPair(); };
   let rndMode = false, rlv = 0;
-  const randPair = () => { const L = LEVELS[rlv]; let a, b; do { a = L[Math.floor(Math.random() * L.length)]; b = L[Math.floor(Math.random() * L.length)]; } while (a === b || pair.value === a + " ↔ " + b);
-   const v = a + " ↔ " + b; let op = [...pair.options].find(o => o.value === v); if (!op) { op = new Option(v, v); op.dataset.r = 1; pair.prepend(op); [...pair.options].filter(o => o.dataset.r).slice(5).forEach(o => o.remove()); } pair.value = v; showPair(); };
+  const randPair = () => { const L = LEVELS[rlv]; let cs, v; do { cs = []; while (cs.length < pnum) { const c = L[Math.floor(Math.random() * L.length)]; if (!cs.includes(c)) cs.push(c); } v = cs.join(pnum === 2 ? " ↔ " : " → "); } while (pair.value === v); let op = [...pair.options].find(o => o.value === v); if (!op) { op = new Option(v, v); op.dataset.r = 1; pair.prepend(op); [...pair.options].filter(o => o.dataset.r).slice(5).forEach(o => o.remove()); } pair.value = v; showPair(); };
   const newPair0 = () => { let i; do { i = Math.floor(Math.random() * PAIRS.length); } while (PAIRS.length > 1 && i === pair.selectedIndex); pair.selectedIndex = i; showPair(); };
   const newPair = () => rndMode ? randPair() : newPair0();
   pair.addEventListener("change", showPair); showPair();
   panel.querySelector("#prnd").addEventListener("click", () => { rndMode = false; newPair0(); });
   panel.querySelector("#prand").addEventListener("click", () => { rndMode = true; randPair(); });
+  panel.querySelector("#pb1").addEventListener("click", e => { const nb = e.target.closest('[data-seg="pnum"] button'); if (nb) { pressSeg(panel.querySelector("#pb1"), "pnum", nb.dataset.v); pnum = +nb.dataset.v; rndMode ? randPair() : fillSets(); } });
   panel.querySelector("#pb1").addEventListener("click", e => { const b = e.target.closest('[data-seg="rlv"] button'); if (!b) return; pressSeg(panel.querySelector("#pb1"), "rlv", b.dataset.v); rlv = +b.dataset.v; rndMode = true; randPair(); });
   let n = 0, left = 0, armed = false;
   const startBtn = panel.querySelector("#pstart"), useM = panel.querySelector("#pmet");
@@ -1649,6 +1685,10 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  }
 }
 </script>
+
+
+
+
 
 
 
