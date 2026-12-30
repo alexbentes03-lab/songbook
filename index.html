@@ -617,8 +617,9 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 <script>
 {
  // ---- metronome engine (shared by the Metrónomo tab, Praticar and the ♩ buttons on cards) ----
+ const PATS_OK = v => v >= 1 && v <= 12;
  const M = window.Metro = { bpm: 90, meter: 4, sub: 1, on: false, beat: 0, bar: 0 };
- try { const s = JSON.parse(localStorage.getItem("metro") || "null"); if (s) { M.bpm = s.bpm || 90; M.meter = +s.m || 4; M.sub = +s.s || 1; } } catch (e) {}
+ try { const s = JSON.parse(localStorage.getItem("metro") || "null"); if (s) { M.bpm = s.bpm || 90; M.meter = +s.m || 4; M.sub = PATS_OK(+s.s) ? +s.s : 1; } } catch (e) {}
  let ctx = null, next = 0, tick = 0, timer = null;
  const emit = (n, d) => document.dispatchEvent(new CustomEvent(n, { detail: d }));
  const save = () => { try { localStorage.setItem("metro", JSON.stringify({ bpm: M.bpm, m: M.meter, s: M.sub })); } catch (e) {} };
@@ -641,16 +642,19 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
   suave: (t, a, s, v) => tone(t, "sine", a ? 880 : s ? 440 : 660, v * (s ? 0.25 : 0.5), 0.15),
  };
  M.SOUNDS = Object.keys(SOUNDS);
+ // padrões de subdivisão: 1 = clique fraco, 2 = clique forte, 0 = silêncio
+ const PATS = { 1: [1], 2: [1, 1], 3: [1, 1, 1], 4: [1, 1, 1, 1], 5: [1, 0, 1], 6: [1, 1, 1, 1, 1, 1], 7: [1, 0, 1, 1], 8: [1, 1, 0, 1], 9: [1, 0, 0, 1], 10: [0, 2], 11: [1, 1, 1, 1, 1], 12: [1, 0, 2, 0] };
+ M.PATS = PATS;
  const click = (t, accent, sub) => { if (M.vol <= 0) return; (SOUNDS[M.sound] || SOUNDS.clique)(t, accent, sub, M.vol); };
  M.preview = () => { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); const t = ctx.currentTime + 0.03; click(t, true, false); click(t + 0.3, false, false); };
  const sched = () => {
-  const s = M.sub, step = 60 / M.bpm / s;
+  const pat = PATS[M.sub] || PATS[1], s = pat.length, step = 60 / M.bpm / s;
   while (next < ctx.currentTime + 0.12) {
    if (tick % s === 0) {
     const b = M.beat, bar = M.bar, d = Math.max(0, (next - ctx.currentTime) * 1000);
-    click(next, b === 0 && M.meter > 1, false);
+    if (pat[0]) click(next, b === 0 && M.meter > 1, false);
     setTimeout(() => emit("metro-beat", { beat: b, bar }), d);
-   } else click(next, false, true);
+   } else if (pat[tick % s]) click(next, false, pat[tick % s] < 2);
    { const st = M.beat * s + (tick % s), d2 = Math.max(0, (next - ctx.currentTime) * 1000); setTimeout(() => emit("metro-step", { step: st, sub: s }), d2); }
    tick++;
    if (tick % s === 0) { M.beat = (M.beat + 1) % M.meter; if (M.beat === 0) M.bar++; }
@@ -706,7 +710,8 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 .lrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mut)}
 .lrow select,.lrow button{font:600 14px Inter,sans-serif;min-height:38px;border-radius:9px;border:1px solid var(--line);background:var(--band);color:var(--ink);padding:0 10px;cursor:pointer}
 .lrow .go{background:var(--org);border-color:var(--org);color:#fff}
-.fb{width:100%;min-width:560px;height:auto;display:block}
+.fb{width:100%;max-width:720px;min-width:480px;height:auto;display:block;margin:0 auto}
+.svc .fb{max-height:200px}
 .lnote{margin:0;font-size:13px;color:var(--mut)}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .pbox{background:var(--band);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
@@ -856,6 +861,21 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 .msub button{width:40px;height:38px;border:0;background:transparent;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .msub b{font:22px 'Segoe UI Symbol','Noto Music','DejaVu Sans',serif}.msub small{font:600 9px Inter,sans-serif;opacity:.7}
 .msub button+button{border-left:1px solid var(--line)}
+.mmore{position:relative}
+.mmore summary{list-style:none;width:40px;height:38px;border-left:1px solid var(--line);color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.mmore summary::-webkit-details-marker{display:none}
+.mmore summary b{font:18px 'Segoe UI Symbol','Noto Music','DejaVu Sans',serif;white-space:nowrap}.mmore summary small{font:600 9px Inter,sans-serif;opacity:.7}
+.mmore.on summary{background:var(--ink);color:#0b0b0d}
+.mmenu{position:absolute;z-index:60;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:360px;background:#141414;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.5);display:grid;gap:2px}
+.mmenu button{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--ink);padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left;font:500 13px Inter,sans-serif}
+.mmenu button b{width:38px;font:18px 'Segoe UI Symbol','Noto Music','DejaVu Sans',serif;color:#a594f9;flex:none;text-align:center}
+.mmenu button:hover{background:rgba(255,255,255,.06)}
+.mmenu button[aria-pressed=true]{background:rgba(165,148,249,.16)}
+.msub{overflow:visible!important}
+.msub .mmenu button{width:auto;height:auto;flex-direction:row;justify-content:flex-start;border-left:0!important;line-height:1.3}
+.msub .mmenu button span{white-space:nowrap}
+.msub .mmenu button[aria-pressed=true]{color:var(--ink)}
+
 .msub button[aria-pressed=true]{background:var(--ink);color:#0b0b0d}
 .mmini .m-meter,.mmini .m-snd{height:36px;border-radius:10px;background:transparent;color:var(--ink);border:1px solid var(--line);padding:0 6px;font:600 13px Inter,sans-serif}
 .mmini .m-snd{max-width:118px}
@@ -886,7 +906,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 .bpop p{margin:0;font:600 12px Inter,sans-serif;color:var(--mut)}
 .bpg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .bpg button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-.bpg small{white-space:nowrap}
+.bpg small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .bpg b{font:22px 'Segoe UI Symbol','Noto Music','DejaVu Sans',serif;line-height:1}.bpg small{font:600 9.5px Inter,sans-serif;color:var(--mut)}
 .bpg button[aria-pressed=true]{background:var(--org);border-color:var(--org)}.bpg button[aria-pressed=true] small{color:#fff}
 .bpr{display:flex;align-items:center;gap:6px}
@@ -1019,6 +1039,8 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  let mode = "menor", root = 9, lbl = "deg";
  try { const s = JSON.parse(localStorage.getItem("lab") || "null"); if (s) { mode = SC[s.m] ? s.m : mode; root = s.r ?? root; lbl = s.l || lbl; } } catch (e) {}
  const save = () => { try { localStorage.setItem("lab", JSON.stringify({ m: mode, r: root, l: lbl })); } catch (e) {} };
+ // notas que dão o carácter a cada escala (intervalos em meios-tons)
+ const CHAR = { maior: [4, 11], menor: [3, 8], penta_m: [3, 10], penta_M: [4, 9], blues: [6], dorico: [9], mixo: [10], harm: [11], lidio: [6] };
  function board(m = mode, r = root, opt = {}) {
   const s = SC[m], F = 15, W = 620, H = 150, x0 = 26, x1 = W - 8, y0 = 18, sp = 22, fw = (x1 - x0) / F;
   let o = `<svg class="fb" viewBox="0 0 ${W} ${H}" role="img" aria-label="Escala ${s.n} de ${PT[NOTES[r]]} no braço da guitarra">`;
@@ -1035,7 +1057,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
     const pc = (TUNE[st] + f) % 12, k = s.iv.indexOf((pc - r + 12) % 12); if (k < 0) continue;
     const inWin = !opt.win || (f >= opt.win[0] && f <= opt.win[1]);
     const act = opt.act && opt.act[0] === st && opt.act[1] === f;
-    const cx = f === 0 ? x0 - 13 : x0 + (f - .5) * fw, isR = k === 0, blue = m === "blues" && s.iv[k] === 6;
+    const cx = f === 0 ? x0 - 13 : x0 + (f - .5) * fw, isR = k === 0, blue = (CHAR[m] || []).includes(s.iv[k]);
     const t = lbl === "deg" ? s.deg[k] : NOTES[pc].replace("#", "♯").replace("b", "♭");
     const fill = act ? "#c9bfff" : isR ? "#a594f9" : blue ? "#3a3254" : "#bdbdbd";
     const ring = act ? ' stroke="#ede9ff" stroke-width="2.5"' : isR ? ' stroke="#d9d1ff" stroke-width="1.2"' : blue ? ' stroke="#a594f9" stroke-width="1.5"' : "";
@@ -1086,7 +1108,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
   const svb = box.querySelector("#svb"), go = box.querySelector("#svgo"), st = box.querySelector("#svst");
   let on = false, h = null, i = -1, cur = null;
   const draw = () => {
-   if (gpos < 0 && !on) { svb.innerHTML = board(); st.textContent = "Roxo = fundamental (a nota que dá nome à escala)."; return; }
+   if (gpos < 0 && !on) { svb.innerHTML = board(); st.textContent = "Roxo cheio = fundamental · contorno roxo = notas que dão o carácter à escala."; return; }
    cur = scalePath(mode, root, Math.max(0, gpos));
    svb.innerHTML = board(mode, root, { win: cur.win, act: on ? cur.path[i % cur.path.length] : null });
    st.textContent = on ? "toca a nota verde" : cur.path.length + " notas, sobe e desce na caixa";
@@ -1119,16 +1141,18 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  const TEMPO = b => b < 60 ? "Largo" : b < 76 ? "Adagio" : b < 108 ? "Andante" : b < 120 ? "Moderato" : b < 156 ? "Allegro" : b < 176 ? "Vivace" : "Presto";
  const seg = (name, opts, cur) => `<div class="seg" role="group" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join("")}</div>`;
  const pressSeg = (root, name, v) => root.querySelectorAll(`[data-seg="${name}"] button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === String(v)));
- document.addEventListener("click", e => { const b = e.target.closest("[data-msub]"); if (b) window.Metro.set({ sub: +b.dataset.msub }); });
+ const SUBS = [[1, "♩", "semínima: 1 clique por tempo"], [2, "♫", "colcheias: 2 por tempo"], [3, "♪³", "tercinas: 3 por tempo"], [4, "♬", "semicolcheias: 4 por tempo"], [5, "♪³ ̶", "swing / shuffle"], [7, "♪♬", "galope: colcheia + 2 semicolcheias"], [8, "♬♪", "galope invertido: 2 semicolcheias + colcheia"], [9, "♪.♬", "colcheia pontuada + semicolcheia"], [10, "𝄾♪", "só contratempo (o 'e')"], [12, "𝄾♪ˣ", "reggae: só o 'e' de cada tempo, forte"], [11, "♪⁵", "quintinas: 5 por tempo"], [6, "♬⁶", "sextinas: 6 por tempo"]];
+ window.SUBS = SUBS;
+ document.addEventListener("click", e => { const b = e.target.closest("[data-msub]"); if (b) { window.Metro.set({ sub: +b.dataset.msub }); const d = b.closest("details.mmore"); if (d) d.open = false; } else document.querySelectorAll("details.mmore[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
  document.addEventListener("change", e => { if (e.target.classList.contains("m-snd")) { const M = window.Metro; M.setSound(e.target.value); if (!M.on) M.preview(); } });
- document.addEventListener("metro-change", () => { const M = window.Metro; document.querySelectorAll("[data-msub]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.msub === M.sub)); });
+ document.addEventListener("metro-change", () => { const M = window.Metro; document.querySelectorAll("[data-msub]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.msub === M.sub)); document.querySelectorAll("details.mmore").forEach(d => { const x = M.sub > 4 && SUBS.find(s => s[0] === M.sub); d.querySelector("summary b").textContent = x ? x[1] : "⋯"; d.classList.toggle("on", !!x); }); });
  function miniMetro() {
   const M = window.Metro;
   return `<div class="mmini"><button type="button" class="playc sm m-play" data-mact="play" data-l="▶" aria-label="Ligar ou desligar o metrónomo">▶</button>
    <div class="mmv"><b><span class="m-bpm">${M.bpm}</span> BPM</b><span class="m-tname">${TEMPO(M.bpm)}</span></div>
    <input type="range" class="mrange" min="40" max="220" step="1" value="${M.bpm}" aria-label="BPM">
    <button type="button" class="mstep" data-mact="minus" aria-label="Menos 1 BPM">−</button><button type="button" class="mstep" data-mact="plus" aria-label="Mais 1 BPM">+</button>
-   <div class="msub" role="group" aria-label="Subdivisão">${[[1, "♩", "semínima: 1 clique por tempo"], [2, "♫", "colcheias: 2 por tempo"], [3, "♪³", "tercinas: 3 por tempo"], [4, "♬", "semicolcheias: 4 por tempo"]].map(([v, g, t]) => `<button type="button" data-msub="${v}" title="${t}" aria-label="${t}" aria-pressed="${M.sub === v}"><b>${g}</b><small>${v}×</small></button>`).join("")}</div>
+   <div class="msub" role="group" aria-label="Subdivisão">${SUBS.slice(0, 4).map(([v, g, t]) => `<button type="button" data-msub="${v}" title="${t}" aria-label="${t}" aria-pressed="${M.sub === v}"><b>${g}</b><small>${v}×</small></button>`).join("")}<details class="mmore"><summary title="Mais modos" aria-label="Mais modos de subdivisão"><b>${M.sub > 4 ? (SUBS.find(x => x[0] === M.sub) || [0, "⋯"])[1] : "⋯"}</b><small>mais</small></summary><div class="mmenu">${SUBS.slice(4).map(([v, g, t]) => `<button type="button" data-msub="${v}" aria-pressed="${M.sub === v}"><b>${g}</b><span>${t}</span></button>`).join("")}</div></details></div>
    <select class="m-meter" aria-label="Compasso">${[[2, "2/4"], [3, "3/4"], [4, "4/4"], [5, "5/4"], [6, "6/8"]].map(([v, l]) => `<option value="${v}"${M.meter === v ? " selected" : ""}>${l}</option>`).join("")}</select>
    <select class="m-snd" aria-label="Som do metrónomo" title="Som">${[["clique", "Clique"], ["madeira", "Madeira"], ["beep", "Beep"], ["chocalho", "Chocalho"], ["baqueta", "Baqueta"], ["bateria", "Bateria"], ["suave", "Suave"]].map(([k, l]) => `<option value="${k}"${M.sound === k ? " selected" : ""}>♪ ${l}</option>`).join("")}</select>
    <button type="button" class="mstep mtap" data-mact="tap" title="Bate 4 vezes ao ritmo" aria-label="Tap tempo">tap</button>
@@ -1462,7 +1486,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
   const popOpen = b => {
    popClose(); const bpm = +b.dataset.bpm, m = +(b.dataset.m || 4);
    pop = document.createElement("div"); pop.className = "bpop"; pop.setAttribute("role", "dialog");
-   pop.innerHTML = `<p>${esc(b.dataset.t || bpm + " BPM")}</p><div class="bpg">${[[1, "♩", "semínima"], [2, "♫", "colcheia"], [3, "♪³", "tercina"], [4, "♬", "semicolcheia"]].map(([v, g, l]) => `<button type="button" data-v="${v}" aria-pressed="${M.on && M.bpm === bpm && M.sub === v}"><b>${g}</b><small>${l}</small></button>`).join("")}</div>
+   pop.innerHTML = `<p>${esc(b.dataset.t || bpm + " BPM")}</p><div class="bpg">${window.SUBS.map(([v, g, l]) => [v, g, ({1:"semínima",2:"colcheia",3:"tercina",4:"semicolch.",5:"swing",7:"galope",8:"gal. inv.",9:"pontuada",10:"contratempo",12:"reggae",11:"quintina",6:"sextina"})[v]]).map(([v, g, l]) => `<button type="button" data-v="${v}" aria-pressed="${M.on && M.bpm === bpm && M.sub === v}"><b>${g}</b><small>${l}</small></button>`).join("")}</div>
     <div class="bpr"><button type="button" data-a="minus">−</button><span><b class="bpv">${bpm}</b> BPM</span><button type="button" data-a="plus">+</button><button type="button" class="bps" data-a="stop">■ parar</button></div>`;
    document.body.appendChild(pop);
    const r = b.getBoundingClientRect(), w = 300; pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + "px"; pop.style.top = (r.bottom + 6 + scrollY) + "px";
@@ -1537,7 +1561,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
    if (d) { let n = 0; seq = `<div class="seq">${d.p.map((bars, pi) => `<div class="sqp"><h4>${esc(names[pi] || "Parte " + (pi + 1))}</h4><div class="sqg">${bars.map(bar => `<div class="sq" data-i="${n++}"${bar.length > 1 ? ` style="grid-column:span ${Math.min(bar.length, 4)}"` : ""}><span class="sqn">${n}</span><div class="sqc">${bar.map(([c]) => (window.__chordSVG || (() => ""))(c)).join("")}</div></div>`).join("")}</div></div>`).join("")}</div>`; }
    const keep = sel => [...card.querySelectorAll(sel)].map(x => x.outerHTML).join("");
    const bg = document.createElement("div"); bg.className = "sheet-bg";
-   bg.innerHTML = `<article class="card sheet" role="dialog" aria-modal="true" aria-label="${esc(card.querySelector("h3").textContent)}">
+   bg.innerHTML = `<article class="card sheet" style="--ah:${card.style.getPropertyValue("--ah")}" role="dialog" aria-modal="true" aria-label="${esc(card.querySelector("h3").textContent)}">
     <button type="button" class="shx" aria-label="Fechar">×</button>
     ${keep(":scope > header")}${keep(":scope > .kv, :scope > .info, :scope > dl")}${keep(":scope > .meta")}
     ${cpl ? cpl.outerHTML.replace(' on"', '"') : ""}${keep(":scope > .lis").replace(/<div class="lisv">[\s\S]*?<\/div>/, "").replace("✕ Fechar vídeo", "Vídeo").replace(/<div class="lissv">[\s\S]*?<\/div>/, "").replace("✕ Fechar Spotify", "Spotify")}
@@ -1559,6 +1583,11 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  }
 }
 </script>
+
+
+
+
+
 
 
 
@@ -1781,9 +1810,6 @@ body{background:var(--bg)!important}
 /* cores subtis por género (capítulo) e artista */
 .chap .chead{border-bottom-color:hsl(var(--hue) 45% 45% / .45)!important}
 .chap .chead h2{background:linear-gradient(90deg,#f5f5f5 60%,hsl(var(--hue) 70% 78%));-webkit-background-clip:text;background-clip:text;color:transparent!important}
-.chapcol .chip[data-g=""]::before{content:"";width:7px;height:7px;margin-right:8px;flex:none}
-.chapcol .chip[data-g]:not([data-g=""])::before{content:"";width:7px;height:7px;border-radius:50%;background:hsl(var(--hue) 55% 62%);flex:none;margin-right:8px;opacity:.85}
-.chapcol .chip{display:flex;align-items:center}.chapcol .chip span{flex:1}
 .artist[style]{color:hsl(var(--ah) 55% 80%)!important;border-bottom-color:hsl(var(--ah) 40% 45% / .35)!important}
 .grid .card[style]{background:linear-gradient(180deg,hsl(var(--ah) 45% 50% / .07),transparent 140px),var(--card)!important;border-top:2px solid hsl(var(--ah) 50% 58% / .45)}
 .grid .card[style] .art{color:hsl(var(--ah) 45% 75%)}
@@ -1793,6 +1819,9 @@ body{background:var(--bg)!important}
 .lis .lisex.playing{background:var(--hl)!important;border-color:var(--hl)!important;color:#120b2e!important}
 .lis .lisyt::before,.lis .lisy::before{border-left-color:#ff3b30!important}
 .lis .lissb::before,.lis .lissp::before,.splog .spdot{background:#1ed760!important}
+
+.card.sheet[style] figure.ch,.grid .card[style] figure.ch{--org:hsl(var(--ah) 75% 72%)}
+.grid .card[style] figure.ch figcaption{color:hsl(var(--ah) 30% 92%)}
 </style>
 </body>
 </html>
