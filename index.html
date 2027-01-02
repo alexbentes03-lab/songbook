@@ -1191,6 +1191,8 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 #pb4 .pgtip{font-size:13px!important}
 #pb4 .pgall .pga figure,#pb4 .pgall .pga .ch{width:76px!important}#pb4 .pgall .pga svg{width:76px!important;height:78px!important}#pb4 .pgall{padding:4px!important}#pb4 .pga{padding:2px 8px 0!important}#pb4 .pga figcaption{font-size:16px!important}
 #sgcard{background:linear-gradient(180deg,hsl(var(--ah,265) 45% 50% / .2),hsl(var(--ah,265) 45% 50% / .08))!important;border:1px solid hsl(var(--ah,265) 50% 60% / .55)!important;color:hsl(var(--ah,265) 40% 92%)!important}#sgcard:hover{background:hsl(var(--ah,265) 45% 50% / .28)!important}
+.sgspw iframe.ytw{height:auto!important;aspect-ratio:16/9;max-width:560px}
+.sgsp.yt::before{background:#ff3b30!important}
 </style>
 <script>
 {
@@ -1742,12 +1744,15 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
     const cb = panel.querySelector("#sgcard"); cb.hidden = true;
     if (!s.lvl) a.hidden = true; else { const q = (s.t + " " + s.a).toLowerCase(); const card = [...document.querySelectorAll(".grid .card")].find(c => c.dataset.s === q); cb.hidden = !card; cb._card = card; if (card) cb.style.setProperty('--ah', card.style.getPropertyValue('--ah'));
      const sp = card && card.querySelector(".lissb"), sid = sp ? sp.dataset.sp : (s.sp || ""); a.hidden = false; a.dataset.sp = sid;
+     const ytb = card && card.querySelector(".lisyt"); a.dataset.yt = s.yt || (ytb ? ytb.dataset.yt : ""); a.textContent = sid || !a.dataset.yt ? "Spotify" : "Ouvir (YouTube)"; a.classList.toggle("yt", !sid && !!a.dataset.yt);
      a.href = sid ? "https://open.spotify.com/track/" + sid : "https://open.spotify.com/search/" + encodeURIComponent(s.a + " " + s.t); } }
    if (!sgOn && setM) M.set({ bpm, meter: s.m, sub: 2 });
    showBar(0, 0);
   };
-  panel.querySelector("#sgsp").addEventListener("click", e => { const a = e.currentTarget, w = panel.querySelector("#sgspw"); if (!window.CAN_EMBED || !a.dataset.sp) return; e.preventDefault();
-   if (!w.hidden) { w.hidden = true; w.innerHTML = ""; a.textContent = "Spotify"; a.setAttribute("aria-pressed", "false"); return; }
+  panel.querySelector("#sgsp").addEventListener("click", e => { const a = e.currentTarget, w = panel.querySelector("#sgspw"); if (!window.CAN_EMBED || (!a.dataset.sp && !a.dataset.yt)) return; e.preventDefault();
+   const lab0 = a.dataset.sp ? "Spotify" : "Ouvir (YouTube)";
+   if (!w.hidden) { w.hidden = true; w.innerHTML = ""; a.textContent = lab0; a.setAttribute("aria-pressed", "false"); return; }
+   if (!a.dataset.sp) { w.innerHTML = `<iframe class="ytw" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.dataset.yt)}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`; w.hidden = false; a.textContent = "✕ Fechar vídeo"; a.setAttribute("aria-pressed", "true"); return; }
    w.innerHTML = `<iframe src="https://open.spotify.com/embed/track/${encodeURIComponent(a.dataset.sp)}?utm_source=generator&theme=0" title="Spotify" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`; w.hidden = false; a.textContent = "✕ Spotify"; a.setAttribute("aria-pressed", "true"); });
   panel.querySelector("#sgcard").addEventListener("click", e => { const c = e.currentTarget._card; if (c && window.openSheet) window.openSheet(c); });
   const showBar = (i, j) => {
@@ -1966,6 +1971,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  }
 }
 </script>
+
 
 
 
@@ -2461,7 +2467,17 @@ body.scrolled .totop{width:42px;opacity:1;transform:none;margin-right:4px}
  // leitor (Web Playback SDK)
  let sdkP = null;
  const loadSDK = () => sdkP || (sdkP = new Promise(res => { window.onSpotifyWebPlaybackSDKReady = res; const s = document.createElement("script"); s.src = "https://sdk.scdn.co/spotify-player.js"; document.head.appendChild(s); }));
- const boot = async () => { if (S.player) return S.player; await loadSDK();
+ const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+ S.mobile = MOBILE;
+ let pollT = 0;
+ const poll = async () => { try { const d = await api("/me/player"); if (d && d.item) { const it = d.item; S.state = { paused: !d.is_playing, position: d.progress_ms, duration: it.duration_ms, track_window: { current_track: { name: it.name, artists: it.artists, album: it.album } } }; S.stamp = performance.now(); paint(); } } catch (e) {} };
+ const startPoll = () => { clearInterval(pollT); pollT = setInterval(() => { if (!bar.hidden && !document.hidden) poll(); }, 2500); poll(); };
+ const boot = async () => { if (S.player) return S.player;
+  if (MOBILE) { // no telemóvel o Spotify toca na app dele, comandado daqui (Spotify Connect)
+   S.player = { togglePlay: async () => { const st = S.state; await api("/me/player/" + (st && !st.paused ? "pause" : "play") + (S.device ? "?device_id=" + S.device : ""), { method: "PUT" }).catch(() => {}); setTimeout(poll, 400); },
+    pause: () => api("/me/player/pause", { method: "PUT" }).catch(() => {}), seek: ms => api("/me/player/seek?position_ms=" + ms, { method: "PUT" }).then(() => setTimeout(poll, 300)).catch(() => {}), disconnect() {}, activateElement: null };
+   S.ready = true; refreshBtn(); return S.player; }
+  await loadSDK();
   const p = S.player = new Spotify.Player({ name: "Songbook de guitarra", getOAuthToken: async cb => { const t = await token(); if (t) cb(t); }, volume: .8 });
   p.addListener("ready", ({ device_id }) => { S.device = device_id; S.ready = true; refreshBtn(); });
   p.addListener("not_ready", () => { S.ready = false; });
@@ -2470,7 +2486,11 @@ body.scrolled .totop{width:42px;opacity:1;transform:none;margin-right:4px}
   p.addListener("player_state_changed", st => { if (!st) return; S.state = st; S.stamp = performance.now(); paint(); });
   await p.connect(); return p; };
  const api = async (path, opt = {}) => { const t = await token(); if (!t) throw new Error("sem token"); const r = await fetch("https://api.spotify.com/v1" + path, { ...opt, headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" } }); if (r.status >= 400) throw new Error("api " + r.status); return r.status === 204 ? null : r.json().catch(() => null); };
- S.play = async id => { await boot(); for (let i = 0; i < 30 && !S.ready; i++) await new Promise(r => setTimeout(r, 200));
+ S.play = async id => { await boot();
+  if (MOBILE) { const d = await api("/me/player/devices"); const L = (d && d.devices) || []; const dev = L.find(x => x.is_active) || L.find(x => /smartphone/i.test(x.type)) || L[0];
+   if (!dev) throw new Error("nodevice"); S.device = dev.id; window.Metro && window.Metro.on && window.Metro.stop();
+   await api(`/me/player/play?device_id=${dev.id}`, { method: "PUT", body: JSON.stringify({ uris: ["spotify:track:" + id] }) }); S.cur = id; showBar(); startPoll(); return; }
+  for (let i = 0; i < 30 && !S.ready; i++) await new Promise(r => setTimeout(r, 200));
   try { S.player.activateElement && await S.player.activateElement(); } catch (e) {}
   window.Metro && window.Metro.on && window.Metro.stop && window.Metro.stop();
   await api(`/me/player/play?device_id=${S.device}`, { method: "PUT", body: JSON.stringify({ uris: ["spotify:track:" + id] }) }); S.cur = id; showBar(); };
@@ -2483,7 +2503,7 @@ body.scrolled .totop{width:42px;opacity:1;transform:none;margin-right:4px}
   const im = tr.album.images.slice(-1)[0] || tr.album.images[0]; if (im) $("spbi").src = im.url; $("spbp").textContent = st.paused ? "▶" : "❚❚"; $("spbd").textContent = fmt(st.duration); };
  setInterval(() => { const st = S.state; if (!st || bar.hidden || dragging) return; const pos = st.paused ? st.position : st.position + (performance.now() - S.stamp); $("spbc").textContent = fmt(pos); $("spbs").value = Math.min(1000, pos / st.duration * 1000); }, 300);
  $("spbp").addEventListener("click", () => S.player && S.player.togglePlay());
- $("spbx").addEventListener("click", () => { S.player && S.player.pause(); hideBar(); });
+ $("spbx").addEventListener("click", () => { S.player && S.player.pause(); hideBar(); clearInterval(pollT); });
  $("spbs").addEventListener("input", () => { dragging = true; const st = S.state; if (st) $("spbc").textContent = fmt($("spbs").value / 1000 * st.duration); });
  $("spbs").addEventListener("change", () => { dragging = false; const st = S.state; if (st && S.player) S.player.seek(Math.round($("spbs").value / 1000 * st.duration)); });
  // janela de ligação
@@ -2513,14 +2533,17 @@ body.scrolled .totop{width:42px;opacity:1;transform:none;margin-right:4px}
   if (e.target.closest("#splogin")) { e.preventDefault(); e.stopImmediatePropagation(); openModal(); return; }
   if (!S.connected()) return;
   const sb = e.target.closest(".lissb, #sgsp"); const id = sb && sb.dataset.sp; if (!id) return;
+  if (sb.dataset.skipsp) { delete sb.dataset.skipsp; return; }
   e.preventDefault(); e.stopImmediatePropagation();
   if (S.cur === id && !bar.hidden) { S.player && S.player.togglePlay(); return; }
-  S.play(id).catch(err => { if (/40[13]/.test(err.message)) { alert("A sessão do Spotify expirou ou a conta não é Premium. Volta a ligar em 'Spotify ligado'."); } });
+  S.play(id).catch(err => { const say = window.mToast || alert;
+   if (err.message === "nodevice") { say("Abre a app do Spotify no telemóvel uma vez e volta: assim a música toca daqui. Por agora fica a barra normal.", 6000); sb.dataset.skipsp = "1"; sb.click(); return; }
+   if (/40[13]/.test(err.message)) say("A sessão do Spotify expirou ou a conta não é Premium. Volta a ligar em 'Spotify ligado'.", 6000); else if (/404/.test(err.message)) { say("O Spotify não respondeu no telemóvel. Abre a app do Spotify e tenta outra vez.", 6000); } });
  }, true);
  // regressa do login
  (async () => { const q = new URLSearchParams(location.search); if (q.get("code") && LS("sp-ver")) { try { await tokenReq({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: REDIR, client_id: cid(), code_verifier: LS("sp-ver") }); } catch (e) { alert("Não consegui ligar ao Spotify: confirma o Client ID e o Redirect URI."); }
    SS("sp-ver", null); history.replaceState({}, "", REDIR + location.hash); }
-  if (q.get("error")) history.replaceState({}, "", REDIR); refreshBtn(); if (S.connected()) boot(); })();
+  if (q.get("error")) history.replaceState({}, "", REDIR); refreshBtn(); if (S.connected() && !MOBILE) boot(); })();
 })();
 </script>
 <style>
