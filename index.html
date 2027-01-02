@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%23fff%22/%3E%3Cg%20transform=%22rotate%2840%2032%2032%29%22%3E%3Crect%20x=%2229.2%22%20y=%224%22%20width=%225.6%22%20height=%2230%22%20rx=%221.2%22%20fill=%22%23111%22/%3E%3Crect%20x=%2227.4%22%20y=%221.5%22%20width=%229.2%22%20height=%227.5%22%20rx=%222%22%20fill=%22%23111%22/%3E%3Ccircle%20cx=%2226.6%22%20cy=%223.6%22%20r=%221.3%22%20fill=%22%23bbb%22/%3E%3Ccircle%20cx=%2226.6%22%20cy=%227%22%20r=%221.3%22%20fill=%22%23bbb%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%223.6%22%20r=%221.3%22%20fill=%22%23bbb%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%227%22%20r=%221.3%22%20fill=%22%23bbb%22/%3E%3Cpath%20d=%22M32%2027c-6.5%200-10%203.6-10%208.2%200%202.7%201.6%204.2%201.6%205.6%200%201.6-3.1%203.1-3.1%208%200%206.3%205.2%2010.2%2011.5%2010.2s11.5-3.9%2011.5-10.2c0-4.9-3.1-6.4-3.1-8%200-1.4%201.6-2.9%201.6-5.6C42%2030.6%2038.5%2027%2032%2027z%22%20fill=%22%23111%22/%3E%3Ccircle%20cx=%2232%22%20cy=%2241.5%22%20r=%223.6%22%20fill=%22%23fff%22/%3E%3Ccircle%20cx=%2232%22%20cy=%2241.5%22%20r=%222.7%22%20fill=%22%23111%22/%3E%3Crect%20x=%2227.5%22%20y=%2251%22%20width=%229%22%20height=%222.2%22%20rx=%22.8%22%20fill=%22%23fff%22/%3E%3Cg%20stroke=%22%23c9ccd1%22%20stroke-width=%22.5%22%3E%3Cpath%20d=%22M30.4%206v46M31.5%206v46M32.5%206v46M33.6%206v46%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <meta name="robots" content="noindex,nofollow">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Songbook de guitarra</title>
 <meta name="claude:search" content="Um songbook de guitarra com mais de duzentas músicas, cada uma com tom, afinação, capo, partes A e B, graus (I IV V), diagramas de acordes, strumming e dedilhado. Pesquisa por música ou artista, filtra por capítulo, dificuldade ou pelas músicas do caderno, e há um índice por artista. Parece um caderno de cifras ilustrado, impresso em A4.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -665,7 +665,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  M.start = async () => {
   if (M.on) return true;
   try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume(); } catch (e) { return false; }
-  M.on = true; M.beat = 0; M.bar = 0; tick = 0; next = ctx.currentTime + 0.05; timer = setInterval(sched, 25); emit("metro-change", M); return true;
+  M.ctx = ctx; M.on = true; M.beat = 0; M.bar = 0; tick = 0; next = ctx.currentTime + 0.05; timer = setInterval(sched, 25); emit("metro-change", M); return true;
  };
  M.stop = () => { if (!M.on) return; M.on = false; clearInterval(timer); emit("metro-change", M); emit("metro-beat", { beat: -1 }); };
  M.toggle = () => M.on ? M.stop() : M.start();
@@ -1373,7 +1373,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
    </div>
    <div class="pbox tool" id="pb2" data-t="surp">
     
-    <div class="lrow">${seg("lvl", [["0", "fácil"], ["1", "médio"], ["2", "difícil"], ["3", "dos cartões"]], "0")} <span class="lnote">muda a cada</span> ${seg("every", [["b1", "1 compasso"], ["b2", "2"], ["b4", "4"]], "b1")}</div>
+    <div class="lrow">${seg("lvl", [["0", "fácil"], ["1", "médio"], ["2", "difícil"], ["3", "das músicas"]], "0")} <span class="lnote">muda a cada</span> ${seg("every", [["b1", "1 compasso"], ["b2", "2"], ["b4", "4"]], "b1")}</div>
     <div class="tgrid"><div class="surp"><div class="now" id="pschs"></div><div class="nxt"><span>a seguir</span><div id="pnext"></div></div></div>
     ${strumPick("u")}</div>
     <div class="lrow"><button type="button" class="go big2" id="psurp">Começar</button><button type="button" class="rndb" id="psrnd" title="Sorteia já outro acorde">⤮ Aleatório</button><span class="lnote" id="plvl"></span></div>
@@ -2065,6 +2065,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 
 
 
+
 <style id="themeP">
 /* ===== theme: noite + verde ===== */
 :root,:root[data-theme=light],:root[data-theme=dark]{--bg:#0a0c0b;--card:#121514;--band:#1a1e1c;--line:#252b28;--ink:#eef3f0;--mut:#98a39d;
@@ -2547,5 +2548,180 @@ body.spbar-on{padding-bottom:84px}
 </style>
 
 <script>(()=>{const b=document.getElementById("booktg");if(!b)return;b.addEventListener("click",()=>{const on=document.body.classList.toggle("showbook");b.setAttribute("aria-expanded",on);b.textContent=on?"✕ Fechar livro de músicas":"📖 Livro de músicas";if(on)setTimeout(()=>b.scrollIntoView({behavior:"smooth",block:"start"}),50);});})();</script>
+<div class="mbar" id="mbar" hidden>
+ <button type="button" class="mb-play" data-mact="play" aria-label="Ligar ou desligar o metrónomo"><span>▶</span></button>
+ <button type="button" class="mb-bpm" id="mbbpm" aria-label="Ajustar o metrónomo" aria-expanded="false"><b id="mbbpmv">90</b><small>BPM ▴</small></button>
+ <button type="button" class="mb-go" id="mbgo"><b id="mbgol">Começar</b><small id="mbgos"></small></button>
+</div>
+<div class="msheet" id="msheet" hidden><div class="msh-in" role="dialog" aria-label="Metrónomo"><div class="msh-grip"></div><div class="msh-hd"><b>Metrónomo</b><button type="button" class="msh-x" id="mshx">Fechar</button></div><div id="mshbody"></div></div></div>
+<div class="mtoast" id="mtoast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+ const mq = matchMedia("(max-width:760px)"); if (!mq.matches) return;
+ document.body.classList.add("mob");
+ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+ const M = window.Metro;
+ // ---- aviso curto (toast) ----
+ let tt = 0; const toast = (msg, ms = 3200) => { const t = $("#mtoast"); t.textContent = msg; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), ms); };
+ window.mToast = toast;
+ addEventListener("offline", () => toast("Sem ligação à internet. Os exercícios e o metrónomo funcionam na mesma; vídeos e Spotify precisam de rede.", 5000));
+ addEventListener("online", () => toast("Ligação de volta."));
+ document.addEventListener("click", e => { if (navigator.onLine) return; if (e.target.closest(".lisyt,.lissb,#sgsp,.tip,.frbtn,#btg button")) toast("Sem ligação: isto precisa de internet. Tenta outra vez quando tiveres rede.", 4500); }, true);
+ // ---- barra de baixo ----
+ const bar = $("#mbar"); bar.hidden = false;
+ const PRIMARY = { aq: "#aqgo", trocas: "#pstart", song: "#sggo", esc: "#svgo", fr: "#frgo", surp: "#psurp", prog: "#pggo" };
+ const curTab = () => { const b = $(".psub [data-pt][aria-selected=true]") || $(".psub [data-pt].on"); return b ? b.dataset.pt : "trocas"; };
+ const STATUS = {
+  trocas: () => { const c = $("#pcount"), t = $("#ptime"); return c && t ? `${c.textContent} trocas · ${t.textContent}` : ""; },
+  aq: () => { const t = $("#aqt"); return t ? t.textContent + " s" : ""; },
+  song: () => { const s = $("#sgsec"); return s ? s.textContent.toLowerCase() : ""; },
+  surp: () => { const s = $("#plvl"); return s ? s.textContent : ""; }
+ };
+ let raf = 0; const paint = () => { raf = 0; const k = curTab(), p = $(PRIMARY[k]);
+  $("#mbgol").textContent = p ? p.textContent.trim() : "—"; $("#mbgos").textContent = (STATUS[k] || (() => ""))();
+  $("#mbgo").classList.toggle("live", !!p && /parar|■/i.test(p.textContent)); $("#mbgo").disabled = !p;
+  $("#mbbpmv").textContent = M ? M.bpm : ""; bar.classList.toggle("mon", !!(M && M.on)); bar.querySelector(".mb-play span").textContent = M && M.on ? "■" : "▶"; };
+ const queue = () => { if (!raf) raf = requestAnimationFrame(paint); };
+ new MutationObserver(queue).observe($("#lpanel") || document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["aria-selected", "hidden"] });
+ ["metro-change", "metro-beat"].forEach(ev => document.addEventListener(ev, queue));
+ $("#mbgo").addEventListener("click", () => { const p = $(PRIMARY[curTab()]); if (p) p.click(); queue(); });
+ paint();
+ // som bloqueado (modo silencioso do iPhone, volume) 
+ document.addEventListener("metro-change", () => { if (M && M.on && M.ctx) setTimeout(() => { if (M.on && M.ctx.state !== "running") toast("Não se ouve nada? Confirma o volume (no iPhone, tira o modo silencioso) e toca outra vez em ▶.", 5000); }, 600); });
+ // ---- folha do metrónomo ----
+ const sheet = $("#msheet"), mm = $(".mmini");
+ if (mm) { const par = mm.parentElement; $("#mshbody").appendChild(mm); if (par && !par.children.length) par.classList.add("mempty"); }
+ const openSheet = on => { sheet.hidden = !on; $("#mbbpm").setAttribute("aria-expanded", on); document.body.classList.toggle("noscroll", on); };
+ $("#mbbpm").addEventListener("click", () => openSheet(sheet.hidden));
+ $("#mshx").addEventListener("click", () => openSheet(false));
+ sheet.addEventListener("click", e => { if (e.target === sheet) openSheet(false); });
+ // ---- separadores: o ativo fica sempre à vista ----
+ const psub = $(".psub");
+ const showActive = () => { const a = psub && psub.querySelector("[aria-selected=true]"); if (a) a.scrollIntoView({ inline: "center", block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+ if (psub) psub.addEventListener("click", e => { if (e.target.closest("[data-pt]")) { setTimeout(showActive, 30); const top = $("#lpanel").getBoundingClientRect().top + scrollY - 8; if (scrollY > top) scrollTo({ top }); } });
+ setTimeout(showActive, 300);
+ // ---- opções escondidas num 2.º nível ----
+ const SUMM = {
+  pb1: () => { const s = $("#ppair"); return s ? s.value.replace(/ ↔ /g, " · ").replace(/ → /g, " · ") : ""; },
+  pb2: () => { const b = $('[data-seg="lvl"] [aria-pressed=true]'); return b ? "nível " + b.textContent : ""; },
+  pb4: () => { const a = $("#pgsp [aria-pressed=true]"), k = $("#pgkp [aria-pressed=true]"); return [a && a.textContent.replace(/\s*\(.*\)/, ""), k && k.textContent].filter(Boolean).join(" · "); },
+  pb5: () => { const a = $("#svsc [aria-pressed=true]"), k = $("#svk [aria-pressed=true]"); return [k && k.textContent, a && a.textContent].filter(Boolean).join(" · "); }
+ };
+ Object.keys(SUMM).forEach(id => { const box = document.getElementById(id); if (!box) return;
+  const b = document.createElement("button"); b.type = "button"; b.className = "optbtn"; b.setAttribute("aria-expanded", "false");
+  b.innerHTML = `<span class="ob-l">Opções</span><b class="ob-v"></b><span class="ob-c">▾</span>`;
+  box.prepend(b);
+  const upd = () => { if (b.parentElement !== box) box.prepend(b); b.querySelector(".ob-v").textContent = SUMM[id](); };
+  b.addEventListener("click", () => { const on = box.classList.toggle("opts"); b.setAttribute("aria-expanded", on); b.querySelector(".ob-c").textContent = on ? "▴" : "▾"; });
+  new MutationObserver(() => requestAnimationFrame(upd)).observe(box, { subtree: true, attributes: true, attributeFilter: ["aria-pressed"], childList: true });
+  box.addEventListener("click", e => { if (e.target.closest(".pills button,[data-seg] button") && box.classList.contains("opts")) requestAnimationFrame(upd); });
+  box.addEventListener("change", upd); upd(); });
+ // ---- aquecimento e frases: ‹ n de N › ----
+ [["pb7", "#aqlist"], ["pb8", "#frlist"]].forEach(([id, ls]) => { const box = document.getElementById(id), list = box && box.querySelector(ls); if (!list) return;
+  const nav = document.createElement("div"); nav.className = "stepnav";
+  nav.innerHTML = `<button type="button" class="sn-p" aria-label="Anterior">‹</button><div class="sn-m"><b></b><small></small></div><button type="button" class="sn-n" aria-label="Seguinte">›</button>`;
+  box.prepend(nav);
+  const items = () => [...list.querySelectorAll("button")];
+  const cur = () => items().findIndex(x => x.getAttribute("aria-selected") === "true");
+  const upd = () => { const it = items(), i = Math.max(0, cur()); const x = it[i]; if (!x) return; nav.querySelector("b").textContent = x.querySelector("b").textContent; nav.querySelector("small").textContent = `${i + 1} de ${it.length} · ${x.querySelector("small").textContent}`; nav.querySelector(".sn-p").disabled = i === 0; nav.querySelector(".sn-n").disabled = i === it.length - 1; };
+  nav.querySelector(".sn-p").addEventListener("click", () => { const i = cur(); if (i > 0) items()[i - 1].click(); });
+  nav.querySelector(".sn-n").addEventListener("click", () => { const i = cur(); if (i < items().length - 1) items()[i + 1].click(); });
+  new MutationObserver(upd).observe(list, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] }); upd(); });
+ // ---- textos mais claros ----
+ const pv = $("#sgprev"), nx = $("#sgnext"); if (pv) pv.textContent = "‹ Anterior"; if (nx) nx.textContent = "Seguinte ›";
+ const sp = $("#sgsp"); if (sp) new MutationObserver(() => { if (!sp.dataset.sp && !sp.hidden && sp.textContent === "Spotify") sp.textContent = "Procurar no Spotify"; }).observe(sp, { attributes: true });
+})();
+</script>
+<style>
+/* ===== app de telemóvel ===== */
+@media (max-width:760px){
+ body.mob{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+ body.noscroll{overflow:hidden}
+ body.mob .lab>.mmini,body.mob #lpanel .mmini{display:none}
+ /* barra de baixo */
+ .mbar{position:fixed;left:0;right:0;bottom:0;z-index:120;display:grid;grid-template-columns:56px 76px 1fr;gap:8px;align-items:center;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#0e0e10;border-top:1px solid #26262a}
+ .mbar[hidden]{display:none}
+ .mbar button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;border:0;cursor:pointer;transition:transform .12s ease,background-color .15s ease}
+ .mbar button:active{transform:scale(.96)}
+ .mb-play{width:56px;height:56px;border-radius:50%;background:#f3f3f1;color:#0b0b0c;font:800 18px Inter,sans-serif;display:flex;align-items:center;justify-content:center}
+ .mbar.mon .mb-play{background:#a594f9;color:#160f33}
+ .mb-bpm{height:56px;border-radius:16px;background:#1b1b1e;color:#f3f3f1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+ .mb-bpm b{font:800 20px Inter,sans-serif;font-variant-numeric:tabular-nums}.mb-bpm small{font:600 11px Inter,sans-serif;color:#a1a1a8}
+ .mb-go{height:56px;border-radius:16px;background:#f3f3f1;color:#0b0b0c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;padding:0 10px}
+ .mb-go b{font:800 17px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.mb-go small{font:600 12px Inter,sans-serif;color:#55555c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .mb-go small:empty{display:none}
+ .mb-go.live{background:#a594f9;color:#160f33}.mb-go.live small{color:#2d2359}
+ .mb-go:disabled{opacity:.4}
+ body.mob #aqgo,body.mob #pstart,body.mob #sggo,body.mob #svgo,body.mob #frgo,body.mob #psurp,body.mob #pggo{display:none!important}
+ /* folha do metrónomo */
+ .msheet{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
+ .msheet[hidden]{display:none}
+ .msh-in{width:100%;background:#151517;border-radius:20px 20px 0 0;padding:8px 14px calc(18px + env(safe-area-inset-bottom));animation:shup .22s ease}
+ @keyframes shup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+ .msh-grip{width:40px;height:4px;border-radius:2px;background:#3a3a40;margin:2px auto 8px}
+ .msh-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.msh-hd b{font:700 17px Inter,sans-serif}
+ .msh-x{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #2a2a2f;background:transparent;color:#f3f3f1;font:600 15px Inter,sans-serif}
+ #mshbody .mmini{display:grid!important;grid-template-columns:auto 1fr auto auto;gap:12px!important;padding:6px 0 0!important;background:none!important;border:0!important;box-shadow:none!important}
+ #mshbody .mmini .msub{display:flex!important;grid-column:1/-1;justify-content:space-between}
+ #mshbody .mmini .msub button{flex:1;min-height:52px!important}
+ #mshbody .mmini .mmore{display:none}
+ #mshbody .mmini .m-meter,#mshbody .mmini .m-snd{display:block!important;grid-column:span 2;min-height:48px!important}
+ #mshbody .mmini .mtap{display:block!important;grid-column:1/-1;min-height:52px!important;width:100%!important;border-radius:14px!important}
+ #mshbody .mmini .mrange{height:36px}
+ /* aviso */
+ .mtoast{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:140;background:#f3f3f1;color:#0b0b0c;border-radius:14px;padding:12px 14px;font:600 15px/1.35 Inter,sans-serif;opacity:0;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+ .mtoast.on{opacity:1;transform:none}
+ /* toque e tamanhos */
+ body.mob .lab button,body.mob .lab select,body.mob .lab .seg button,body.mob .lab .pills button{min-height:48px!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+ body.mob .lab button:active{transform:scale(.97)}
+ body.mob .lab .pills{gap:8px!important}
+ body.mob .lab .pills button{padding:0 14px!important;font-size:15px!important}
+ body.mob .lab .spat button{min-height:56px!important}
+ body.mob .lab .spat small{font-size:13px!important}body.mob .lab .spat b{font-size:13px!important}
+ body.mob .lab .lnote,body.mob .lab .aqtip,body.mob .lab p{font-size:15px!important}
+ body.mob .lab .svl{font-size:13px!important}
+ body.mob .cells .cell small,body.mob .cells small{font-size:13px!important}
+ body.mob .lab label{min-height:44px;display:inline-flex;align-items:center;gap:10px}
+ body.mob .lab input[type=checkbox]{width:22px;height:22px}
+ body.mob #pbest{font-size:14px!important}
+ /* separadores */
+ body.mob .psub{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent);padding:0 18px 2px 4px!important;scroll-padding:0 24px}
+ body.mob .psub button{min-height:48px!important;font-size:15px!important}
+ body.mob .pbox.tool:not([hidden]){animation:tabin .2s ease}
+ @keyframes tabin{from{opacity:0}to{opacity:1}}
+ /* opções num 2.º nível */
+ .optbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:52px!important;padding:0 14px;margin-bottom:12px;border-radius:14px;border:1px solid #2a2a2f;background:#17171a;color:#f3f3f1;text-align:left}
+ .optbtn .ob-l{font:600 13px Inter,sans-serif;color:#a1a1a8;flex:none}.optbtn .ob-v{flex:1;font:700 16px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.optbtn .ob-c{color:#a594f9;font-size:14px}
+ .pbox.opts .optbtn{border-color:rgba(165,148,249,.6)}
+ #pb1:not(.opts)>.lrow:first-of-type,#pb1:not(.opts)>.ptag{display:none!important}
+ #pb2:not(.opts)>.lrow:first-of-type{display:none!important}
+ #pb4:not(.opts)>.lrow:first-of-type,#pb4:not(.opts)>#pgsp,#pb4:not(.opts)>#pgkp{display:none!important}
+ #pb5:not(.opts) .btwrap>.svrow,#pb5:not(.opts) .svc>.svrow,#pb5:not(.opts) .svc .sv>.svrow{display:none!important}
+ #pb5:not(.opts) .btwrap{border:0!important;margin:0!important;padding:0!important}
+ /* diagramas sempre lado a lado */
+ body.mob .tgrid #ptap .pchs{flex-wrap:nowrap!important}
+ body.mob .tgrid #ptap .pchs[data-n="2"] figure,body.mob .tgrid #ptap .pchs[data-n="2"] .ch,body.mob .tgrid #ptap .pchs[data-n="2"] svg{width:min(150px,calc((100vw - 120px)/2))!important;height:auto!important}
+ body.mob .tgrid #ptap .pchs[data-n="3"] figure,body.mob .tgrid #ptap .pchs[data-n="3"] .ch,body.mob .tgrid #ptap .pchs[data-n="3"] svg{width:min(110px,calc((100vw - 130px)/3))!important;height:auto!important}
+ body.mob .tgrid #ptap .pchs[data-n="4"] figure,body.mob .tgrid #ptap .pchs[data-n="4"] .ch,body.mob .tgrid #ptap .pchs[data-n="4"] svg{width:min(84px,calc((100vw - 140px)/4))!important;height:auto!important}
+ body.mob .pgall{flex-wrap:nowrap!important;justify-content:space-between!important}
+ body.mob .pgall .pga{padding:2px 2px 0!important}
+ body.mob #pb4 .pgall .pga figure,body.mob #pb4 .pgall .pga .ch,body.mob #pb4 .pgall .pga svg{width:min(80px,calc((100vw - 120px)/4))!important;height:auto!important}
+ .mempty{display:none!important}
+ body.mob #sgprev,body.mob #sgnext{flex:1 1 40%!important;white-space:nowrap;font-size:15px!important}
+ body.mob #pb6 [data-seg=sgt]{flex:1 1 100%!important}body.mob #pb6 [data-seg=sgt] button{flex:1}
+ body.mob #pb6 [data-seg=sgcat]{flex:1 1 100%}body.mob #pb6 [data-seg=sgcat] button{flex:1}
+ body.mob #pb7 .aqhd h4,body.mob #pb7 .aqhd>div>p,body.mob #pb8 .aqhd h4{display:none}
+ body.mob #pb7 .aqhd,body.mob #pb8 .aqhd{justify-content:flex-end}
+ /* ‹ n de N › */
+ .stepnav{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;margin-bottom:12px}
+ .stepnav button{height:52px;border-radius:14px;border:1px solid #2a2a2f;background:#17171a;color:#f3f3f1;font:700 24px Inter,sans-serif}
+ .stepnav button:disabled{opacity:.3}
+ .sn-m{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.sn-m b{font:700 17px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.sn-m small{font:500 13px Inter,sans-serif;color:#a1a1a8}
+ body.mob #pb7 .aqlist,body.mob #pb8 .aqlist{display:none!important}
+ body.mob .aqnx{display:none!important}
+ @media (prefers-reduced-motion:reduce){.msh-in,body.mob .pbox.tool:not([hidden]){animation:none}.mtoast{transition:none}.mbar button:active,body.mob .lab button:active{transform:none}}
+}
+</style>
+
 </body>
 </html>
