@@ -2853,5 +2853,59 @@ body.spbar-on{padding-bottom:84px}
 }
 </style>
 
+<style>
+/* ===== telemóvel: visual mais sóbrio ===== */
+@media (max-width:760px){
+ body.mob{background:#0c0c0d!important}
+ body.mob::before{display:none!important}
+ body.mob .lab{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+ body.mob #lpanel,body.mob .pbox.tool{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+ body.mob .wrap,body.mob .hero{padding-left:16px!important;padding-right:16px!important}
+ body.mob *{box-shadow:none!important}
+ body.mob .ch svg,body.mob .pch svg,body.mob .tu-svg{filter:none!important}
+ /* separadores: texto com sublinhado, não cápsulas */
+ body.mob .mtop{background:#0c0c0d!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid #1e1e21;padding-bottom:0!important}
+ body.mob .mtop .psub{gap:2px!important;-webkit-mask-image:none!important;mask-image:none!important}
+ body.mob .mtop .psub button{background:none!important;border:0!important;border-radius:0!important;border-bottom:2px solid transparent!important;color:#8c8c94!important;padding:0 12px!important;min-height:48px!important;font-weight:600!important}
+ body.mob .mtop .psub button[aria-selected=true]{background:none!important;color:#f3f3f1!important;border-bottom-color:#f3f3f1!important}
+ body.mob .mtop .psub button[data-pt="tu"]{border-color:transparent!important}
+ body.mob .mtop .psub button[data-pt="tu"][aria-selected=true]{border-bottom-color:#f3f3f1!important}
+ body.mob{padding-top:calc(60px + env(safe-area-inset-top))!important}
+ /* botões: cantos discretos; redondo só no play, −/+ e afinador */
+ body.mob .lab button,body.mob .lab select,body.mob .lab .seg,body.mob .optbtn,body.mob .stepnav button,body.mob .booktg,body.mob .lab a.frbtn,body.mob .lab .sgsp,body.mob .sgcard,body.mob .aqnx{border-radius:10px!important}
+ body.mob .lab .seg button{border-radius:0!important}
+ body.mob .lab .seg{overflow:hidden}
+ body.mob .lab .pills button,body.mob .tu-mode button{border-radius:8px!important}
+ body.mob .lab .go,body.mob .lab .go.big2{border-radius:10px!important}
+ body.mob .mb-bpm,body.mob .mb-go{border-radius:12px!important}
+ body.mob .mb-play,body.mob .mmini .playc,body.mob .mmini .mstep,body.mob .tu-ref button{border-radius:50%!important}
+ /* cartões e caixas: menos molduras */
+ body.mob .tgrid>*,body.mob .tgrid .pad,body.mob #ptap,body.mob .surp,body.mob .tstrum,body.mob .sgmap,body.mob .pgall,body.mob .aqtxt,body.mob .aqbw,body.mob .frtw{border:0!important;background:#141416!important;border-radius:12px!important}
+ body.mob .tgrid #ptap{border:0!important}
+ body.mob .spat button{background:#141416!important;border:1px solid #222226!important;border-radius:8px!important}
+ body.mob .spat button[aria-pressed=true]{background:#f3f3f1!important;color:#0b0b0c!important;border-color:#f3f3f1!important}
+ body.mob .pch.on,body.mob .pga.on{background:#1f1d2b!important;border-color:#a594f9!important;transform:none!important}
+ body.mob .ptime,body.mob .aqtime{border-radius:8px!important;background:#1d1d21!important;color:#f3f3f1!important}
+ body.mob .optbtn{background:#141416!important;border:0!important}
+ body.mob .pbox.opts .optbtn{outline:1px solid #a594f9}
+ body.mob .stepnav button{background:#141416!important;border:0!important}
+ body.mob .booktg{background:#141416!important;border:0!important;margin-top:24px}
+ body.mob .mbar{background:#0c0c0d!important;border-top:1px solid #1e1e21}
+ body.mob .mb-bpm{background:#18181b!important}
+ body.mob .lab select{background-color:#141416!important;border:0!important}
+ body.mob .lab .seg{border:0!important;background:#141416!important}
+ body.mob .lab .seg button[aria-pressed=true]{background:#2a2a2f!important;color:#f3f3f1!important}
+ body.mob .lab .pills button{background:#141416!important;border:0!important;color:#d6d6db!important}
+ body.mob .lab .pills button[aria-pressed=true]{background:#f3f3f1!important;color:#0b0b0c!important}
+ body.mob .svl,body.mob .tstrum>.svl{letter-spacing:.02em!important;text-transform:none!important;font-weight:600!important;color:#8c8c94!important}
+ body.mob .pbox.tool:not([hidden]){animation:none!important}
+ body.mob .totop{display:none!important}
+ body.mob header.mtop{left:0!important;right:0!important;width:100%!important;height:auto!important;border-radius:0!important;border:0!important;border-bottom:1px solid #1e1e21!important}
+ body.mob .tu-mode{display:grid!important;grid-template-columns:1.3fr repeat(6,1fr);gap:4px!important}
+ body.mob .tu-mode button{min-width:0!important;padding:0!important}
+ body.mob .mtop .psub button[data-pt="surp"],body.mob .mtop .psub button[data-pt="prog"]{opacity:.75}
+}
+
+</style>
 </body>
 </html>
