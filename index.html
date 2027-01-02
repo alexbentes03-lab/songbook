@@ -1264,6 +1264,9 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
     o += `<g opacity="${inWin ? 1 : .22}">${act ? `<circle cx="${cx}" cy="${y}" r="19" fill="#a594f9" opacity=".28"/>` : ""}<circle cx="${cx}" cy="${y}" r="${act ? 14 : isR ? 12.5 : 11.5}" fill="${fill}"${ring}/><text x="${cx}" y="${y + 4}" text-anchor="middle" style="font:700 ${act ? 12.5 : 10.5}px Inter,sans-serif;fill:${blue ? "#d9d1ff" : isR || act ? "#160f33" : "#09090b"}">${t}</text></g>`;
    }
   }
+  if (window.matchMedia && matchMedia("(max-width:760px)").matches) { // telemóvel: braço na vertical, a ocupar o ecrã
+   const inner = o.replace(/^<svg[^>]*>/, "").replace(/<text x="([\d.\-]+)" y="([\d.\-]+)"/g, (m0, x, y) => `<text transform="rotate(-90 ${x} ${(+y - 4).toFixed(1)})" x="${x}" y="${y}"`);
+   return `<svg class="fb vert" viewBox="0 0 ${H} ${W}" role="img" aria-label="Escala ${s.n} de ${PT[NOTES[r]]} no braço da guitarra"><g transform="translate(${H},0) rotate(90)">${inner}</g></svg>`; }
   return o + "</svg>";
  }
  const scaleSel = (id, cur) => `<select id="${id}" aria-label="Escala">${Object.entries(SC).map(([k, v]) => `<option value="${k}"${k === cur ? " selected" : ""}>${v.n}</option>`).join("")}</select>`;
@@ -1385,7 +1388,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
   const M = window.Metro;
   panel.innerHTML = `<div class="pr">
    <div class="pbox wide">${miniMetro()}</div>
-   <div class="psub" role="tablist" aria-label="Exercícios">${[["aq", "Aquecimento"], ["trocas", "Trocas de 1 minuto"], ["song", "Canções"], ["esc", "Escalas"], ["fr", "Frases"], ["tu", "Afinador"], ["surp", "Acorde surpresa", 1], ["prog", "Progressões", 1]].map(([k, l, m]) => `<button type="button" role="tab" data-pt="${k}"${m ? ` class="minor"` : ""}>${l}</button>`).join("")}</div>
+   <div class="psub" role="tablist" aria-label="Exercícios">${[["tu", "Afinador"], ["aq", "Aquecimento"], ["trocas", "Trocas de 1 minuto"], ["song", "Canções"], ["esc", "Escalas"], ["fr", "Frases"], ["surp", "Acorde surpresa", 1], ["prog", "Progressões", 1]].map(([k, l, m]) => `<button type="button" role="tab" data-pt="${k}"${m ? ` class="minor"` : ""}>${l}</button>`).join("")}</div>
    <div class="pbox tool" id="pb1" data-t="trocas">
     <span class="ptag" id="pbest" style="position:absolute;top:12px;right:14px"></span>
     <div class="lrow">${seg("pnum", [["2", "2"], ["3", "3"], ["4", "4"]], "2")}<select id="ppair" aria-label="Acordes">${PAIRS.map(p => `<option>${p.replace(" ", " ↔ ")}</option>`).join("")}</select><button type="button" class="rndb" id="prand" title="Dois acordes ao calhas do nível escolhido">⤮ Aleatório</button>${seg("rlv", [["0", "fácil"], ["1", "médio"], ["2", "difícil"]], "0")}<label><input type="checkbox" pauto checked> seguir logo</label></div>
@@ -2156,6 +2159,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 
 
 
+
 <style id="themeP">
 /* ===== theme: noite + verde ===== */
 :root,:root[data-theme=light],:root[data-theme=dark]{--bg:#0a0c0b;--card:#121514;--band:#1a1e1c;--line:#252b28;--ink:#eef3f0;--mut:#98a39d;
@@ -2726,11 +2730,13 @@ body.spbar-on{padding-bottom:84px}
  // ---- aquecimento e frases: ‹ n de N › ----
  [["pb7", "#aqlist"], ["pb8", "#frlist"]].forEach(([id, ls]) => { const box = document.getElementById(id), list = box && box.querySelector(ls); if (!list) return;
   const nav = document.createElement("div"); nav.className = "stepnav";
-  nav.innerHTML = `<button type="button" class="sn-p" aria-label="Anterior">‹</button><div class="sn-m"><b></b><small></small></div><button type="button" class="sn-n" aria-label="Seguinte">›</button>`;
+  nav.innerHTML = `<button type="button" class="sn-p" aria-label="Anterior">‹</button><div class="sn-m"><select class="sn-sel" aria-label="Escolher exercício"></select><small></small></div><button type="button" class="sn-n" aria-label="Seguinte">›</button>`;
+  const sel = nav.querySelector(".sn-sel"); sel.innerHTML = [...list.querySelectorAll("button")].map((x, i) => `<option value="${i}">${i + 1}. ${x.querySelector("b").textContent}</option>`).join("");
+  sel.addEventListener("change", () => { const it = [...list.querySelectorAll("button")][+sel.value]; if (it) it.click(); });
   box.prepend(nav);
   const items = () => [...list.querySelectorAll("button")];
   const cur = () => items().findIndex(x => x.getAttribute("aria-selected") === "true");
-  const upd = () => { const it = items(), i = Math.max(0, cur()); const x = it[i]; if (!x) return; nav.querySelector("b").textContent = x.querySelector("b").textContent; nav.querySelector("small").textContent = `${i + 1} de ${it.length} · ${x.querySelector("small").textContent}`; nav.querySelector(".sn-p").disabled = i === 0; nav.querySelector(".sn-n").disabled = i === it.length - 1; };
+  const upd = () => { const it = items(), i = Math.max(0, cur()); const x = it[i]; if (!x) return; sel.value = String(i); nav.querySelector("small").textContent = `${i + 1} de ${it.length} · ${x.querySelector("small").textContent}`; nav.querySelector(".sn-p").disabled = i === 0; nav.querySelector(".sn-n").disabled = i === it.length - 1; };
   nav.querySelector(".sn-p").addEventListener("click", () => { const i = cur(); if (i > 0) items()[i - 1].click(); });
   nav.querySelector(".sn-n").addEventListener("click", () => { const i = cur(); if (i < items().length - 1) items()[i + 1].click(); });
   new MutationObserver(upd).observe(list, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] }); upd(); });
@@ -2829,6 +2835,14 @@ body.spbar-on{padding-bottom:84px}
  body.mob #pb7 .aqhd h4,body.mob #pb7 .aqhd>div>p,body.mob #pb8 .aqhd h4{display:none}
  body.mob #pb7 .aqhd,body.mob #pb8 .aqhd{justify-content:flex-end}
  /* ‹ n de N › */
+ body.mob .stepnav{grid-template-columns:44px 1fr 44px!important;gap:6px!important}
+ body.mob .stepnav button{height:52px}
+ body.mob .sn-sel{width:100%;min-height:52px!important;font:700 15px Inter,sans-serif!important;padding:0 28px 0 10px!important;background-position:right 10px center!important;text-overflow:ellipsis}
+ body.mob .stepnav .sn-m{gap:4px;align-items:stretch!important;width:100%}
+ body.mob .stepnav .sn-m small{text-align:center}
+ /* braço vertical */
+ body.mob #pb5 .svmain>.scroll .fb.vert{position:static!important;display:block!important;width:auto!important;height:calc(100dvh - 210px)!important;min-height:420px;max-width:100%!important;max-height:none!important;margin:0 auto!important}
+ body.mob #pb5 .svmain>.scroll{overflow:visible!important;text-align:center}
  .stepnav{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;margin-bottom:12px}
  .stepnav button{height:52px;border-radius:14px;border:1px solid #2a2a2f;background:#17171a;color:#f3f3f1;font:700 24px Inter,sans-serif}
  .stepnav button:disabled{opacity:.3}
