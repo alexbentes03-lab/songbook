@@ -1193,6 +1193,29 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
 #sgcard{background:linear-gradient(180deg,hsl(var(--ah,265) 45% 50% / .2),hsl(var(--ah,265) 45% 50% / .08))!important;border:1px solid hsl(var(--ah,265) 50% 60% / .55)!important;color:hsl(var(--ah,265) 40% 92%)!important}#sgcard:hover{background:hsl(var(--ah,265) 45% 50% / .28)!important}
 .sgspw iframe.ytw{height:auto!important;aspect-ratio:16/9;max-width:560px}
 .sgsp.yt::before{background:#ff3b30!important}
+
+/* afinador */
+.tun{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0;--tc:#f3f3f1}
+.tu-mode{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tu-mode button{min-width:52px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:#17171a;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font:700 17px Inter,sans-serif;cursor:pointer;padding:0 10px}
+.tu-mode button small{font:600 10.5px Inter,sans-serif;color:var(--mut)}
+.tu-mode button[aria-pressed=true]{background:#f3f3f1;color:#0b0b0c}.tu-mode button[aria-pressed=true] small{color:#444}
+.tu-dial{position:relative;width:min(400px,100%)}
+@media (min-width:761px){.tu-dial{width:min(330px,100%)}.tu-note b{font-size:60px!important}.tun{gap:10px}}
+.tu-svg{width:100%;height:auto;display:block}
+.tu-needle{transform-origin:150px 150px;transition:transform .12s linear,opacity .3s;opacity:.35}
+.tu-read{display:flex;flex-direction:column;align-items:center;margin-top:-6px}
+.tu-note{line-height:1}.tu-note b{font:800 76px Inter,sans-serif;letter-spacing:-.02em;color:var(--tc);transition:color .2s}.tu-note sub{font:700 20px Inter,sans-serif;color:var(--mut);margin-left:2px}
+.tu-cents{font:700 17px Inter,sans-serif;color:var(--tc);margin-top:4px;transition:color .2s}
+.tu-hz{font:500 13px Inter,sans-serif;color:var(--mut);margin-top:2px;font-variant-numeric:tabular-nums}
+.tun.near{--tc:#f5c542}.tun.ok{--tc:#1ed760}
+.tun.ok .tu-svg{filter:drop-shadow(0 0 18px rgba(30,215,96,.35))}
+.tu-hint{font-size:14.5px;color:var(--mut);text-align:center;max-width:460px}
+.tu-row{justify-content:center;align-items:center}
+.tu-ref{display:flex;align-items:center;gap:6px;font:600 14px Inter,sans-serif;color:var(--mut)}
+.tu-ref button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 18px Inter,sans-serif;cursor:pointer}
+.tu-ref b{color:var(--ink);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.tu-needle{transition:none}}
 </style>
 <script>
 {
@@ -1362,7 +1385,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
   const M = window.Metro;
   panel.innerHTML = `<div class="pr">
    <div class="pbox wide">${miniMetro()}</div>
-   <div class="psub" role="tablist" aria-label="Exercícios">${[["aq", "Aquecimento"], ["trocas", "Trocas de 1 minuto"], ["song", "Canções"], ["esc", "Escalas"], ["fr", "Frases"], ["surp", "Acorde surpresa", 1], ["prog", "Progressões", 1]].map(([k, l, m]) => `<button type="button" role="tab" data-pt="${k}"${m ? ` class="minor"` : ""}>${l}</button>`).join("")}</div>
+   <div class="psub" role="tablist" aria-label="Exercícios">${[["aq", "Aquecimento"], ["trocas", "Trocas de 1 minuto"], ["song", "Canções"], ["esc", "Escalas"], ["fr", "Frases"], ["tu", "Afinador"], ["surp", "Acorde surpresa", 1], ["prog", "Progressões", 1]].map(([k, l, m]) => `<button type="button" role="tab" data-pt="${k}"${m ? ` class="minor"` : ""}>${l}</button>`).join("")}</div>
    <div class="pbox tool" id="pb1" data-t="trocas">
     <span class="ptag" id="pbest" style="position:absolute;top:12px;right:14px"></span>
     <div class="lrow">${seg("pnum", [["2", "2"], ["3", "3"], ["4", "4"]], "2")}<select id="ppair" aria-label="Acordes">${PAIRS.map(p => `<option>${p.replace(" ", " ↔ ")}</option>`).join("")}</select><button type="button" class="rndb" id="prand" title="Dois acordes ao calhas do nível escolhido">⤮ Aleatório</button>${seg("rlv", [["0", "fácil"], ["1", "médio"], ["2", "difícil"]], "0")}<label><input type="checkbox" pauto checked> seguir logo</label></div>
@@ -1403,6 +1426,19 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
    </div>
    <div class="pbox tool" id="pb5" data-t="esc"></div>
    <div class="pbox tool" id="pb8" data-t="fr" hidden><div class="aq"><div class="aqlist" id="frlist" role="tablist" aria-label="Frases"></div><div class="aqmain" id="frmain"></div></div></div>
+   <div class="pbox tool" id="pb9" data-t="tu" hidden><div class="tun" id="tun">
+    <div class="tu-top"><div class="tu-mode" role="group" aria-label="Corda"><button type="button" data-s="auto" aria-pressed="true">Auto</button>${[["E2", "Mi"], ["A2", "Lá"], ["D3", "Ré"], ["G3", "Sol"], ["B3", "Si"], ["E4", "Mi"]].map(([n, l], i) => `<button type="button" data-s="${n}" aria-pressed="false" title="${i + 1}.ª corda a contar de baixo: ${l}"><b>${n[0]}</b><small>${6 - i}</small></button>`).join("")}</div></div>
+    <div class="tu-dial"><svg viewBox="0 0 300 170" class="tu-svg" aria-hidden="true">
+     <path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="#242428" stroke-width="18" stroke-linecap="round"/>
+     <path d="M139 31 A120 120 0 0 1 161 31" fill="none" stroke="#1ed760" stroke-width="18" stroke-linecap="round" opacity=".55"/>
+     ${Array.from({ length: 21 }, (_, i) => { const a = (-90 + i * 9) * Math.PI / 180, r1 = i % 5 ? 98 : 92, x1 = 150 + r1 * Math.sin(a), y1 = 150 - r1 * Math.cos(a), x2 = 150 + 106 * Math.sin(a), y2 = 150 - 106 * Math.cos(a); return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${i === 10 ? "#1ed760" : "#55555c"}" stroke-width="${i % 5 ? 1.5 : 2.5}"/>`; }).join("")}
+     <text x="34" y="168" style="font:600 11px Inter,sans-serif;fill:#8a8a92">−50</text><text x="250" y="168" style="font:600 11px Inter,sans-serif;fill:#8a8a92">+50</text>
+     <g class="tu-needle" id="tuneedle"><line x1="150" y1="150" x2="150" y2="40" stroke="#f3f3f1" stroke-width="3.5" stroke-linecap="round"/><circle cx="150" cy="150" r="8" fill="#f3f3f1"/></g>
+    </svg>
+     <div class="tu-read"><div class="tu-note"><b id="tunote">–</b><sub id="tuoct"></sub></div><div class="tu-cents" id="tucents">toca uma corda</div><div class="tu-hz" id="tuhz"></div></div></div>
+    <div class="tu-hint" id="tuhint">Carrega em “Ligar microfone” e toca uma corda solta de cada vez.</div>
+    <div class="lrow tu-row"><button type="button" class="go big2" id="tugo">🎤 Ligar microfone</button><div class="tu-ref"><span>Lá =</span><button type="button" id="turm" aria-label="Baixar a referência">−</button><b id="turef">440</b><button type="button" id="turp" aria-label="Subir a referência">+</button><span>Hz</span></div></div>
+   </div></div>
    <div class="pbox tool" id="pb7" data-t="aq" hidden><div class="aq"><div class="aqlist" id="aqlist" role="tablist" aria-label="Exercícios de aquecimento"></div><div class="aqmain" id="aqmain"></div></div></div></div>`;
   const pair = panel.querySelector("#ppair"), chs = panel.querySelector("#ppchs"), tm = panel.querySelector("#ptime"), cnt = panel.querySelector("#pcount"), bst = panel.querySelector("#pbest"), prog = panel.querySelector("#pprog"), pad = panel.querySelector("#ptap"), log = panel.querySelector("#plog"), auto = panel.querySelector("[pauto]");
   let pnum = 2;
@@ -1685,6 +1721,51 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
    frMain.querySelector('[data-seg="frsp"]').addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; pressSeg(frMain, "frsp", b.dataset.v); frSpeed = +b.dataset.v; if (frOn) frPlay(); }); };
   frList.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; frStop(); frI = +b.dataset.i; frList.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b)); frRender(); });
   frRender();
+
+  // ---- afinador (microfone) ----
+  const TU = { on: false, ctx: null, stream: null, an: null, buf: null, raf: 0, ref: 440, target: "auto", hist: [], shown: 0 };
+  const NN = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"], NPT = { C: "Dó", "C♯": "Dó♯", D: "Ré", "D♯": "Ré♯", E: "Mi", F: "Fá", "F♯": "Fá♯", G: "Sol", "G♯": "Sol♯", A: "Lá", "A♯": "Lá♯", B: "Si" };
+  const STR = { E2: 40, A2: 45, D3: 50, G3: 55, B3: 59, E4: 64 };
+  const tuBox = panel.querySelector("#tun"), $t = s => tuBox.querySelector(s);
+  const yin = (b, sr) => { // autocorrelação normalizada com interpolação parabólica
+   let rms = 0; for (let i = 0; i < b.length; i++) rms += b[i] * b[i]; rms = Math.sqrt(rms / b.length); if (rms < 0.008) return -1;
+   const N = b.length, maxLag = Math.floor(sr / 60), minLag = Math.floor(sr / 1100), d = new Float32Array(maxLag + 1);
+   for (let tau = minLag; tau <= maxLag; tau++) { let s = 0; for (let i = 0; i < N - maxLag; i++) { const x = b[i] - b[i + tau]; s += x * x; } d[tau] = s; }
+   let run = 0; const cm = new Float32Array(maxLag + 1); cm[minLag] = 1;
+   for (let tau = minLag + 1; tau <= maxLag; tau++) { run += d[tau]; cm[tau] = d[tau] * (tau - minLag) / (run || 1); }
+   let best = -1; for (let tau = minLag + 1; tau < maxLag; tau++) { if (cm[tau] < 0.12) { while (tau + 1 < maxLag && cm[tau + 1] < cm[tau]) tau++; best = tau; break; } }
+   if (best < 0) { let m = Infinity; for (let tau = minLag + 1; tau < maxLag; tau++) if (cm[tau] < m) { m = cm[tau]; best = tau; } if (m > 0.35) return -1; }
+   const a = cm[best - 1] || cm[best], c = cm[best + 1] || cm[best], den = a + c - 2 * cm[best]; const shift = den ? (a - c) / (2 * den) : 0;
+   return sr / (best + shift); };
+  const tuShow = f => {
+   const needle = $t("#tuneedle");
+   if (f <= 0) { if (performance.now() - TU.shown > 1500) { $t("#tucents").textContent = TU.on ? "à espera de som…" : "toca uma corda"; tuBox.classList.remove("ok", "near"); needle.style.transform = "rotate(0deg)"; needle.style.opacity = ".35"; } return; }
+   TU.hist.push(f); if (TU.hist.length > 5) TU.hist.shift(); const fm = [...TU.hist].sort((a, b) => a - b)[Math.floor(TU.hist.length / 2)];
+   const midiF = 69 + 12 * Math.log2(fm / TU.ref); const tgt = TU.target === "auto" ? Math.round(midiF) : STR[TU.target];
+   let cents = (midiF - tgt) * 100; if (TU.target !== "auto") cents = Math.max(-300, Math.min(300, cents));
+   const nm = NN[((tgt % 12) + 12) % 12], oct = Math.floor(tgt / 12) - 1, show = Math.max(-50, Math.min(50, cents));
+   $t("#tunote").textContent = nm; $t("#tuoct").textContent = oct; $t("#tuhz").textContent = fm.toFixed(1) + " Hz · " + NPT[nm];
+   const ac = Math.abs(cents); $t("#tucents").textContent = ac < 4 ? "afinado ✓" : (cents < 0 ? "sobe " : "desce ") + Math.round(ac) + " cents" + (ac > 50 ? " (muito longe)" : "");
+   tuBox.classList.toggle("ok", ac < 4); tuBox.classList.toggle("near", ac >= 4 && ac < 15);
+   needle.style.opacity = "1"; needle.style.transform = `rotate(${show * 1.8}deg)`; TU.shown = performance.now(); };
+  const tuLoop = () => { if (!TU.on) return; TU.an.getFloatTimeDomainData(TU.buf); tuShow(yin(TU.buf, TU.ctx.sampleRate)); TU.raf = requestAnimationFrame(tuLoop); };
+  const tuStop = () => { TU.on = false; cancelAnimationFrame(TU.raf); if (TU.stream) TU.stream.getTracks().forEach(t => t.stop()); TU.stream = null; if (TU.ctx) { TU.ctx.close().catch(() => {}); TU.ctx = null; }
+   const b = $t("#tugo"); if (b) b.textContent = "🎤 Ligar microfone"; tuBox.classList.remove("live", "ok", "near"); $t("#tucents").textContent = "toca uma corda"; };
+  const tuStart = async () => {
+   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $t("#tuhint").textContent = "Este browser não deixa usar o microfone aqui. Abre o site no Chrome (endereço https) e tenta outra vez."; return; }
+   try { window.Metro && window.Metro.on && window.Metro.stop();
+    TU.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    TU.ctx = new (window.AudioContext || window.webkitAudioContext)(); await TU.ctx.resume();
+    const src = TU.ctx.createMediaStreamSource(TU.stream), hp = TU.ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 60;
+    TU.an = TU.ctx.createAnalyser(); TU.an.fftSize = 4096; TU.buf = new Float32Array(TU.an.fftSize); src.connect(hp); hp.connect(TU.an);
+    TU.on = true; TU.hist = []; $t("#tugo").textContent = "■ Desligar microfone"; tuBox.classList.add("live"); $t("#tuhint").textContent = TU.target === "auto" ? "Toca uma corda solta. A agulha ao centro e verde = afinado." : "Toca a corda escolhida até a agulha ficar ao centro.";
+    tuLoop();
+   } catch (e) { tuStop(); $t("#tuhint").textContent = /NotAllowed|Permission/i.test(e.name + e.message) ? "Sem acesso ao microfone. Toca no cadeado ao lado do endereço, permite o microfone e tenta outra vez." : "Não consegui ligar o microfone (" + (e.name || "erro") + "). Fecha outras apps que o estejam a usar e tenta outra vez."; } };
+  $t("#tugo").addEventListener("click", () => TU.on ? tuStop() : tuStart());
+  $t(".tu-mode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; TU.target = b.dataset.s; TU.hist = []; $t(".tu-mode").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  const tuRef = d => { TU.ref = Math.max(430, Math.min(450, TU.ref + d)); $t("#turef").textContent = TU.ref; };
+  $t("#turm").addEventListener("click", () => tuRef(-1)); $t("#turp").addEventListener("click", () => tuRef(1));
+  document.addEventListener("visibilitychange", () => { if (document.hidden && TU.on) tuStop(); });
   // ---- songs ----
   const sgs = panel.querySelector("#sgs"), sgbox = panel.querySelector("#pb6"), sgnow = panel.querySelector("#sgnow"), sgnx = panel.querySelector("#sgnx"), sgcells = panel.querySelector("#sgcells"), sgmap = panel.querySelector("#sgmap"), sggo = panel.querySelector("#sggo"), sgprog = panel.querySelector("#sgprog"), sgsec = panel.querySelector("#sgsec");
   let tempoF = 0.75, sgOn = false, sgh = null, sgsh = null, flat = [];
@@ -1791,10 +1872,10 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
   // ---- sub-tabs ----
   let stopSV = () => {};
   const psub = [...panel.querySelectorAll(".psub button")];
-  const showT = k => { aqStop(); frStop(); if (k === "song" && sgcat !== "s" && !sgOn) { sgcat = "s"; pressSeg(sgbox, "sgcat", "s"); fillSongs(); loadSong(false); } ptab = k; psub.forEach(b => b.setAttribute("aria-selected", b.dataset.pt === k)); panel.querySelectorAll(".pbox.tool").forEach(b => b.hidden = b.dataset.t !== k); haltT(); stopS(); stopT(); stopP(); stopSong(); strT.stop(); strU.stop(); stopSV(); stopSV = () => {}; if (k === "song") loadSong(); if (k === "trocas") strT.arm(); if (k === "surp") strU.arm(); if (k === "esc") stopSV = scaleView(panel.querySelector("#pb5")); };
+  const showT = k => { aqStop(); frStop(); if (k !== "tu" && typeof tuStop === "function" && TU.on) tuStop(); if (k === "song" && sgcat !== "s" && !sgOn) { sgcat = "s"; pressSeg(sgbox, "sgcat", "s"); fillSongs(); loadSong(false); } ptab = k; psub.forEach(b => b.setAttribute("aria-selected", b.dataset.pt === k)); panel.querySelectorAll(".pbox.tool").forEach(b => b.hidden = b.dataset.t !== k); haltT(); stopS(); stopT(); stopP(); stopSong(); strT.stop(); strU.stop(); stopSV(); stopSV = () => {}; if (k === "song") loadSong(); if (k === "trocas") strT.arm(); if (k === "surp") strU.arm(); if (k === "esc") stopSV = scaleView(panel.querySelector("#pb5")); };
   psub.forEach(b => b.addEventListener("click", () => { showT(b.dataset.pt); M.stop(); }));
   showT(ptab);
-  stopPractice = () => { aqStop(); frStop(); haltT(); stopS(); stopT(); stopP(); stopSong(); strT.stop(); strU.stop(); stopSV(); clearInterval(pause); document.removeEventListener("keydown", keyTap); };
+  stopPractice = () => { aqStop(); frStop(); if (TU.on) tuStop(); haltT(); stopS(); stopT(); stopP(); stopSong(); strT.stop(); strU.stop(); stopSV(); clearInterval(pause); document.removeEventListener("keydown", keyTap); };
  }
  let keyTap = () => {};
  function metroView() {
@@ -1971,6 +2052,9 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
  }
 }
 </script>
+
+
+
 
 
 
@@ -2592,7 +2676,7 @@ body.spbar-on{padding-bottom:84px}
  document.addEventListener("click", e => { if (navigator.onLine) return; if (e.target.closest(".lisyt,.lissb,#sgsp,.tip,.frbtn,#btg button")) toast("Sem ligação: isto precisa de internet. Tenta outra vez quando tiveres rede.", 4500); }, true);
  // ---- barra de baixo ----
  const bar = $("#mbar"); bar.hidden = false;
- const PRIMARY = { aq: "#aqgo", trocas: "#pstart", song: "#sggo", esc: "#svgo", fr: "#frgo", surp: "#psurp", prog: "#pggo" };
+ const PRIMARY = { tu: "#tugo", aq: "#aqgo", trocas: "#pstart", song: "#sggo", esc: "#svgo", fr: "#frgo", surp: "#psurp", prog: "#pggo" };
  const curTab = () => { const b = $(".psub [data-pt][aria-selected=true]") || $(".psub [data-pt].on"); return b ? b.dataset.pt : "trocas"; };
  const STATUS = {
   trocas: () => { const c = $("#pcount"), t = $("#ptime"); return c && t ? `${c.textContent} trocas · ${t.textContent}` : ""; },
@@ -2618,14 +2702,14 @@ body.spbar-on{padding-bottom:84px}
  $("#mbbpm").addEventListener("click", () => openSheet(sheet.hidden));
  $("#mshx").addEventListener("click", () => openSheet(false));
  sheet.addEventListener("click", e => { if (e.target === sheet) openSheet(false); });
- // ---- separadores: o ativo fica sempre à vista ----
+ // ---- separadores numa barra fixa em cima, como numa app ----
  const psub = $(".psub");
- const showActive = () => { const a = psub && psub.querySelector("[aria-selected=true]"); if (a) a.scrollIntoView({ inline: "center", block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
- if (psub) psub.addEventListener("click", e => { if (e.target.closest("[data-pt]")) { setTimeout(showActive, 30); const top = $("#lpanel").getBoundingClientRect().top + scrollY - 8; if (scrollY > top) scrollTo({ top }); } });
- setTimeout(showActive, 300);
+ if (psub) { const top = document.createElement("header"); top.className = "mtop"; top.id = "mtopbar"; top.appendChild(psub); document.body.prepend(top); }
+ const showActive = () => { const a = psub && psub.querySelector("[aria-selected=true]"); if (!a) return; const x = a.offsetLeft - (psub.clientWidth - a.offsetWidth) / 2; psub.scrollTo({ left: Math.max(0, x), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+ if (psub) psub.addEventListener("click", e => { if (e.target.closest("[data-pt]")) { setTimeout(showActive, 30); const lp = $("#lpanel"), top = lp.getBoundingClientRect().top + scrollY - ($("#mtopbar").offsetHeight + 8); if (scrollY > top) scrollTo({ top: Math.max(0, top) }); } });
+ setTimeout(showActive, 300); setTimeout(showActive, 900);
  // ---- opções escondidas num 2.º nível ----
  const SUMM = {
-  pb1: () => { const s = $("#ppair"); return s ? s.value.replace(/ ↔ /g, " · ").replace(/ → /g, " · ") : ""; },
   pb2: () => { const b = $('[data-seg="lvl"] [aria-pressed=true]'); return b ? "nível " + b.textContent : ""; },
   pb4: () => { const a = $("#pgsp [aria-pressed=true]"), k = $("#pgkp [aria-pressed=true]"); return [a && a.textContent.replace(/\s*\(.*\)/, ""), k && k.textContent].filter(Boolean).join(" · "); },
   pb5: () => { const a = $("#svsc [aria-pressed=true]"), k = $("#svk [aria-pressed=true]"); return [k && k.textContent, a && a.textContent].filter(Boolean).join(" · "); }
@@ -2675,7 +2759,7 @@ body.spbar-on{padding-bottom:84px}
  .mb-go small:empty{display:none}
  .mb-go.live{background:#a594f9;color:#160f33}.mb-go.live small{color:#2d2359}
  .mb-go:disabled{opacity:.4}
- body.mob #aqgo,body.mob #pstart,body.mob #sggo,body.mob #svgo,body.mob #frgo,body.mob #psurp,body.mob #pggo{display:none!important}
+ body.mob #tugo,body.mob #aqgo,body.mob #pstart,body.mob #sggo,body.mob #svgo,body.mob #frgo,body.mob #psurp,body.mob #pggo{display:none!important}
  /* folha do metrónomo */
  .msheet{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
  .msheet[hidden]{display:none}
@@ -2712,11 +2796,20 @@ body.spbar-on{padding-bottom:84px}
  body.mob .psub button{min-height:48px!important;font-size:15px!important}
  body.mob .pbox.tool:not([hidden]){animation:tabin .2s ease}
  @keyframes tabin{from{opacity:0}to{opacity:1}}
+
+ /* barra de separadores fixa em cima */
+ .mtop{position:fixed;top:0;left:0;right:0;z-index:125;padding:calc(8px + env(safe-area-inset-top)) 0 8px;background:rgba(11,11,12,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid #1f1f23}
+ body.mob{padding-top:calc(68px + env(safe-area-inset-top))!important}
+ body.mob .mtop .psub{display:flex!important;width:100vw!important;min-width:100vw!important;max-width:100vw!important;flex:none!important;box-sizing:border-box!important;overflow-x:auto!important;justify-content:flex-start!important;margin:0!important;padding:0 24px 0 14px!important;gap:6px!important;border:0!important;background:none!important}
+ .mtop .psub button{min-height:44px!important;border-radius:999px!important;padding:0 16px!important;font-size:15px!important;border:1px solid #26262a!important;background:#151517!important;color:#c9c9cf!important;opacity:1!important}
+ .mtop .psub button[aria-selected=true]{background:#f3f3f1!important;color:#0b0b0c!important;border-color:#f3f3f1!important}
+ .mtop .psub button.minor{font-size:14px!important}
+ .mtop .psub button[data-pt="tu"]{border-color:rgba(30,215,96,.45)!important}
+ body.mob .msheet{z-index:135}
  /* opções num 2.º nível */
  .optbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:52px!important;padding:0 14px;margin-bottom:12px;border-radius:14px;border:1px solid #2a2a2f;background:#17171a;color:#f3f3f1;text-align:left}
  .optbtn .ob-l{font:600 13px Inter,sans-serif;color:#a1a1a8;flex:none}.optbtn .ob-v{flex:1;font:700 16px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.optbtn .ob-c{color:#a594f9;font-size:14px}
  .pbox.opts .optbtn{border-color:rgba(165,148,249,.6)}
- #pb1:not(.opts)>.lrow:first-of-type,#pb1:not(.opts)>.ptag{display:none!important}
  #pb2:not(.opts)>.lrow:first-of-type{display:none!important}
  #pb4:not(.opts)>.lrow:first-of-type,#pb4:not(.opts)>#pgsp,#pb4:not(.opts)>#pgkp{display:none!important}
  #pb5:not(.opts) .btwrap>.svrow,#pb5:not(.opts) .svc>.svrow,#pb5:not(.opts) .svc .sv>.svrow{display:none!important}
